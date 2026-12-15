@@ -26,12 +26,16 @@ Describe 'Test-ReleaseReadiness' {
             param(
                 [string]$ChangelogVersion = '2.2.0',
                 [string]$ManifestVersion = '2.2.0',
-                [string]$PackageVersion = '2.2.0'
+                [string]$PackageVersion = '2.2.0',
+                [string]$LockVersion = '2.2.0',
+                [string]$LockRootVersion = '',
+                [string]$DocsVersion = '2.2.0',
+                [string]$CatalogVersion = '2.2.0'
             )
+            if ([string]::IsNullOrWhiteSpace($LockRootVersion)) { $LockRootVersion = $LockVersion }
 
             $root = Join-Path ([IO.Path]::GetTempPath()) ('release-fixture-' + [guid]::NewGuid().ToString('N'))
-            New-Item -ItemType Directory -Path (Join-Path $root 'src/BugFreeUmbrella') -Force | Out-Null
-            New-Item -ItemType Directory -Path (Join-Path $root 'mcp-server') -Force | Out-Null
+            New-Item -ItemType Directory -Path (Join-Path $root 'src/BugFreeUmbrella'), (Join-Path $root 'mcp-server'), (Join-Path $root 'docs') -Force | Out-Null
 
             $changelog = @"
 # Changelog
@@ -58,6 +62,16 @@ Describe 'Test-ReleaseReadiness' {
 "@ | Set-Content -LiteralPath (Join-Path $root 'src/BugFreeUmbrella/BugFreeUmbrella.psd1') -Encoding utf8
             @{ name = 'bug-free-umbrella-mcp'; version = $PackageVersion } | ConvertTo-Json |
                 Set-Content -LiteralPath (Join-Path $root 'mcp-server/package.json') -Encoding utf8
+            @{
+                name = 'bug-free-umbrella-mcp'
+                version = $LockVersion
+                lockfileVersion = 3
+                packages = @{ '' = @{ name = 'bug-free-umbrella-mcp'; version = $LockRootVersion } }
+            } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $root 'mcp-server/package-lock.json') -Encoding utf8
+            "**Current release:** [v$DocsVersion `"Cascade`" - Release Safety and MCP Coverage](../CHANGELOG.md) · **Docs updated:** 2026-12-20" |
+                Set-Content -LiteralPath (Join-Path $root 'docs/README.md') -Encoding utf8
+            "| **Latest Release** | [v$CatalogVersion `"Cascade`" - Release Safety and MCP Coverage](../CHANGELOG.md) |" |
+                Set-Content -LiteralPath (Join-Path $root 'docs/Script-Catalog.md') -Encoding utf8
             return $root
         }
     }
@@ -110,8 +124,36 @@ Describe 'Test-ReleaseReadiness' {
         { & $scriptPath -Root $script:fixtureRoot } | Should -Throw '*mcp-server/package.json version*does not match*'
     }
 
+    It 'rejects MCP package-lock version drift' {
+        $script:fixtureRoot = New-ReleaseFixture -LockVersion '2.0.0'
+        { & $scriptPath -Root $script:fixtureRoot } | Should -Throw '*mcp-server/package-lock.json version*does not match*'
+    }
+
+    It 'rejects MCP package-lock root package version drift' {
+        $script:fixtureRoot = New-ReleaseFixture -LockRootVersion '2.0.0'
+        { & $scriptPath -Root $script:fixtureRoot } | Should -Throw '*packages*does not match*'
+    }
+
+    It 'rejects docs/README.md current-release drift' {
+        $script:fixtureRoot = New-ReleaseFixture -DocsVersion '2.1.0'
+        { & $scriptPath -Root $script:fixtureRoot } | Should -Throw '*docs/README.md current release version*does not match*'
+    }
+
+    It 'rejects docs/Script-Catalog.md latest-release drift' {
+        $script:fixtureRoot = New-ReleaseFixture -CatalogVersion '2.1.0'
+        { & $scriptPath -Root $script:fixtureRoot } | Should -Throw '*docs/Script-Catalog.md latest release version*does not match*'
+    }
+
+    It 'returns the validated docs and lockfile versions on success' {
+        $script:fixtureRoot = New-ReleaseFixture
+        $result = & $scriptPath -Root $script:fixtureRoot
+        $result.McpLockVersion | Should -Be '2.2.0'
+        $result.DocsReadmeVersion | Should -Be '2.2.0'
+        $result.ScriptCatalogVersion | Should -Be '2.2.0'
+    }
+
     It 'uses the latest changelog heading when no version is supplied' {
-        $script:fixtureRoot = New-ReleaseFixture -ChangelogVersion '2.3.0' -ManifestVersion '2.3.0' -PackageVersion '2.3.0'
+        $script:fixtureRoot = New-ReleaseFixture -ChangelogVersion '2.3.0' -ManifestVersion '2.3.0' -PackageVersion '2.3.0' -LockVersion '2.3.0' -DocsVersion '2.3.0' -CatalogVersion '2.3.0'
         $result = & $scriptPath -Root $script:fixtureRoot
         $result.Version | Should -Be '2.3.0'
         $result.Title | Should -Be 'v2.3.0 Aurora - Release Readiness'

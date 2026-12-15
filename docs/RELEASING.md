@@ -36,7 +36,8 @@ No tag is created by merging. The tag is the release action.
 | `mcp-server/package.json` + `mcp-server/package-lock.json` version | Release PR |
 
 `tools/Test-ReleaseReadiness.ps1` checks parity across the changelog, module
-manifest, MCP package and an optional tag before the workflow builds anything.
+manifest, MCP package and lockfile, `docs/README.md`, `docs/Script-Catalog.md`
+and an optional tag before the workflow builds anything.
 
 ## Manual release checklist
 

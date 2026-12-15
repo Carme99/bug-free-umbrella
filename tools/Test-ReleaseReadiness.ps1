@@ -120,12 +120,67 @@ if ($packageVersion -ne $Version) {
     throw "mcp-server/package.json version '$packageVersion' does not match CHANGELOG version '$Version'."
 }
 
-Write-Host "[+] Release readiness OK: v$Version — $title (module $manifestVersion, mcp $packageVersion)" -ForegroundColor Green
+$docsReadmePath = Join-Path $Root 'docs/README.md'
+if (-not (Test-Path -LiteralPath $docsReadmePath)) {
+    throw "docs/README.md not found at $docsReadmePath"
+}
+$docsReadme = Get-Content -LiteralPath $docsReadmePath -Raw
+$docsMatch = [regex]::Match($docsReadme, '\*\*Current release:\*\*\s*\[v(?<ver>\d+\.\d+\.\d+)\b')
+if (-not $docsMatch.Success) {
+    throw "docs/README.md has no 'Current release' version link."
+}
+$docsVersion = $docsMatch.Groups['ver'].Value
+if ($docsVersion -ne $Version) {
+    throw "docs/README.md current release version '$docsVersion' does not match CHANGELOG version '$Version'."
+}
+
+$scriptCatalogPath = Join-Path $Root 'docs/Script-Catalog.md'
+if (-not (Test-Path -LiteralPath $scriptCatalogPath)) {
+    throw "docs/Script-Catalog.md not found at $scriptCatalogPath"
+}
+$scriptCatalog = Get-Content -LiteralPath $scriptCatalogPath -Raw
+$catalogMatch = [regex]::Match($scriptCatalog, '\|\s*\*\*Latest Release\*\*\s*\|\s*\[v(?<ver>\d+\.\d+\.\d+)\b')
+if (-not $catalogMatch.Success) {
+    throw "docs/Script-Catalog.md has no 'Latest Release' version row."
+}
+$catalogVersion = $catalogMatch.Groups['ver'].Value
+if ($catalogVersion -ne $Version) {
+    throw "docs/Script-Catalog.md latest release version '$catalogVersion' does not match CHANGELOG version '$Version'."
+}
+
+$lockPath = Join-Path $Root 'mcp-server/package-lock.json'
+if (-not (Test-Path -LiteralPath $lockPath)) {
+    throw "MCP package lock not found at $lockPath"
+}
+# package-lock.json has a valid root package entry keyed by the empty string.
+# ConvertFrom-Json's default PSObject conversion rejects empty property names;
+# -AsHashtable supports them (available since PowerShell 6, official docs confirm).
+$lock = Get-Content -LiteralPath $lockPath -Raw | ConvertFrom-Json -AsHashTable
+$lockVersion = [string]$lock['version']
+if ($lockVersion -ne $Version) {
+    throw "mcp-server/package-lock.json version '$lockVersion' does not match CHANGELOG version '$Version'."
+}
+$lockRootVersion = ''
+$lockPackages = $lock['packages']
+if ($null -ne $lockPackages) {
+    $rootPackage = $lockPackages['']
+    if ($null -ne $rootPackage) {
+        $lockRootVersion = [string]$rootPackage['version']
+        if ($lockRootVersion -and $lockRootVersion -ne $Version) {
+            throw "mcp-server/package-lock.json packages[''].version '$lockRootVersion' does not match CHANGELOG version '$Version'."
+        }
+    }
+}
+
+Write-Host "[+] Release readiness OK: v$Version — $title (module $manifestVersion, mcp $packageVersion, docs $docsVersion, catalog $catalogVersion, lock $lockVersion)" -ForegroundColor Green
 [pscustomobject]@{
-    Version           = $Version
-    Tag               = $Tag
-    Title             = $title
-    ChangelogVersion  = $latestVersion
-    ModuleVersion     = $manifestVersion
-    McpPackageVersion = $packageVersion
+    Version              = $Version
+    Tag                  = $Tag
+    Title                = $title
+    ChangelogVersion     = $latestVersion
+    ModuleVersion        = $manifestVersion
+    McpPackageVersion    = $packageVersion
+    McpLockVersion       = $lockVersion
+    DocsReadmeVersion    = $docsVersion
+    ScriptCatalogVersion = $catalogVersion
 }
