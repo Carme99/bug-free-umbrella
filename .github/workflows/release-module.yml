@@ -169,10 +169,10 @@ jobs:
         run: |
           $repo = $env:GITHUB_REPOSITORY
           $tag = $env:GIT_REF_NAME
-          $jq = '.[] | select(.tagName == "' + $tag + '") | .tagName'
-          $existing = gh release list --repo $repo --limit 100 --json tagName --jq $jq
+          $existing = @(gh release list --repo $repo --limit 100 --json tagName --jq '.[].tagName')
           if ($LASTEXITCODE -ne 0) { throw "gh release list failed for $repo" }
-          if ($existing -eq $tag) {
+          $existingTags = @($existing | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ })
+          if ($existingTags -contains $tag) {
             gh release edit $tag --repo $repo --title $env:RELEASE_TITLE --notes-file release-notes.md
             if ($LASTEXITCODE -ne 0) { throw "gh release edit failed for $tag" }
             gh release upload $tag $env:RELEASE_ZIP --repo $repo --clobber

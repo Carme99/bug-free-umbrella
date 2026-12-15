@@ -1,5 +1,8 @@
 name: Validate PowerShell Scripts
 
+permissions:
+  contents: read
+
 on:
   push:
     branches: [ main, develop ]
@@ -198,8 +201,8 @@ jobs:
         shell: pwsh
         run: |
           if (-not (Test-Path './Tests/Pester.Config.psd1')) {
-            Write-Host "Pester config not found at ./Tests/Pester.Config.psd1 — skipping" -ForegroundColor Yellow
-            exit 0
+            Write-Host "::error::Pester config not found at ./Tests/Pester.Config.psd1 — failing closed" -ForegroundColor Red
+            exit 1
           }
           $config = Import-PowerShellDataFile -Path ./Tests/Pester.Config.psd1
           $pesterConfig = New-PesterConfiguration -Hashtable $config
@@ -211,6 +214,10 @@ jobs:
           Write-Host "Pester completed: Passed=$($result.PassedCount) Failed=$($result.FailedCount) Skipped=$($result.SkippedCount) Total=$($result.TotalCount)" -ForegroundColor Cyan
           if ($result.FailedCount -gt 0) {
             Write-Host "::error::Pester found $($result.FailedCount) failed test(s)." -ForegroundColor Red
+            exit 1
+          }
+          if ($result.TotalCount -eq 0 -or $result.PassedCount -eq 0) {
+            Write-Host "::error::Pester executed no passing tests: Total=$($result.TotalCount) Passed=$($result.PassedCount) Skipped=$($result.SkippedCount)." -ForegroundColor Red
             exit 1
           }
           Write-Host "All Pester tests passed!" -ForegroundColor Green
