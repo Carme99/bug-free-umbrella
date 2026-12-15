@@ -79,7 +79,7 @@ Note: As a solo maintainer, PR reviews may take some time. Patience is appreciat
 Install-Module -Name PSScriptAnalyzer -Force -SkipPublisherCheck
 
 # Install Pester for testing
-Install-Module -Name Pester -MinimumVersion 5.5.0 -Force -SkipPublisherCheck
+Install-Module -Name Pester -RequiredVersion 5.7.1 -Force -SkipPublisherCheck
 
 # Install platyPS for help generation
 Install-Module -Name platyPS -Force -SkipPublisherCheck
@@ -219,7 +219,8 @@ Describe "YourScript" {
 ### Running Tests
 
 ```powershell
-# Run all tests
+# Run all tests (pin Pester 5.7.1 explicitly; Pester 6 breaks parts of this suite)
+Import-Module Pester -RequiredVersion 5.7.1 -Force
 $config = Import-PowerShellDataFile -Path ./Tests/Pester.Config.psd1
 $pesterConfig = New-PesterConfiguration -Hashtable $config
 Invoke-Pester -Configuration $pesterConfig
@@ -235,7 +236,7 @@ While formal test coverage isn't strictly enforced for this project, good tests 
 - Error handling tests
 - Basic functionality tests
 
-Pester tests are welcome but not required for contributions.
+Every script must have a mirrored test file: `scripts/<path>/<Name>.ps1` maps to `Tests/<path>/<Name>.Tests.ps1`. The CI mirror job fails if one is missing, and Pester 5.7.1 is the pinned version.
 
 ## Pull Request Process
 

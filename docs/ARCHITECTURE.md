@@ -120,9 +120,9 @@ flowchart LR
 
 ## 6. Testing
 
-- **Pester 5.5.0+**, config in `Tests/Pester.Config.psd1`
+- **Pester 5.7.1 (pinned in CI)**, config in `Tests/Pester.Config.psd1`. Install and import 5.7.1 explicitly; Pester 6 breaks parts of the suite.
 - One suite per script, mirrored 1:1: `scripts/X/Y/Z.ps1` → `Tests/X/Y/Z.Tests.ps1`, gated by the `test` job's mirror check. Never flatten to `Tests/<Name>.Tests.ps1` — basenames like `detect.ps1` collide.
-- Run locally: `Invoke-Pester -Configuration (New-PesterConfiguration -Hashtable (Import-PowerShellDataFile ./Tests/Pester.Config.psd1))`
+- Run locally: `Import-Module Pester -RequiredVersion 5.7.1 -Force; Invoke-Pester -Configuration (New-PesterConfiguration -Hashtable (Import-PowerShellDataFile ./Tests/Pester.Config.psd1))`
 
 ## 7. Documentation Architecture
 

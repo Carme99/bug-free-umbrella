@@ -42,7 +42,7 @@ Bug-Free Umbrella follows PowerShell best practices and consistent patterns acro
 1. **PowerShell 7+** (recommended) or PowerShell 5.1+
 2. **Git** for version control
 3. **PSScriptAnalyzer** for code quality
-4. **Pester** for testing (optional but recommended)
+4. **Pester 5.7.1** for testing (required for script changes — CI enforces mirrored tests)
 
 **Recommended:**
 - Visual Studio Code with PowerShell extension
@@ -53,8 +53,8 @@ Bug-Free Umbrella follows PowerShell best practices and consistent patterns acro
 # Install PSScriptAnalyzer
 Install-Module -Name PSScriptAnalyzer -Force
 
-# Install Pester (testing framework)
-Install-Module -Name Pester -Force -SkipPublisherCheck
+# Install Pester (pin 5.7.1; Pester 6 breaks parts of this suite)
+Install-Module -Name Pester -RequiredVersion 5.7.1 -Force -SkipPublisherCheck
 
 # Verify installations
 Get-Module -ListAvailable PSScriptAnalyzer, Pester
@@ -368,10 +368,14 @@ Invoke-ScriptAnalyzer -Path .\Your-Script.ps1
 # Should return no errors/warnings
 ```
 
-### Pester Testing (Optional)
+### Pester Testing (Required for script changes)
+
+Mirror the script path under `Tests/`: `scripts/<path>/<Name>.ps1` → `Tests/<path>/<Name>.Tests.ps1`. Every script has a mirrored test file and the CI mirror gate fails without one. Import Pester 5.7.1 explicitly so a newer version is not picked up.
 
 ```powershell
-# Create test file: Your-Script.Tests.ps1
+Import-Module Pester -RequiredVersion 5.7.1 -Force
+
+# Create test file: Tests/<path>/<Your-Script>.Tests.ps1
 Describe "Your-Script Tests" {
     It "Should have help documentation" {
         Get-Help .\Your-Script.ps1 | Should -Not -BeNullOrEmpty
@@ -386,7 +390,7 @@ Describe "Your-Script Tests" {
 }
 
 # Run tests
-Invoke-Pester -Path .\Your-Script.Tests.ps1
+Invoke-Pester -Path .\Tests\<path>\Your-Script.Tests.ps1
 ```
 
 ---
