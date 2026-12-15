@@ -58,7 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 🌂 About Our Release Names
 
-Bug-Free Umbrella historically used **weather-themed codenames** for releases. As of the v1.0.0 clean-slate relaunch (2026-08-23) codenames are retired and releases are identified by version number only. The table below is retained to help interpret historical entries:
+Bug-Free Umbrella historically used **weather-themed codenames** for releases. The v1.0.0 clean-slate relaunch (2026-08-23) dropped codenames; later entries from v2.0.4 onward carry optional descriptive names (for example Squall, Breeze, Aurora) alongside the semantic version, which remains the identifier. The table below is retained to help interpret historical entries:
 
 | Icon | Name | Type | Meaning |
 |------|------|------|---------|
@@ -2202,6 +2202,6 @@ Scripts in this repository were created with the assistance of **[Claude Code](h
 
 For detailed commit history, see [Git Log](https://github.com/Carme99/bug-free-umbrella/commits/main).
 
-**Last Updated**: 2026-09-17
+**Last Updated**: 2026-12-15
 
 [⬆️ Back to top](#-table-of-contents)

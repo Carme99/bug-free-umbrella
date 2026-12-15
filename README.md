@@ -54,11 +54,11 @@ Prefer copy-paste commands? [docs/RECIPES.md](docs/RECIPES.md) has 65 task-orien
 
 ```
 BugFreeUmbrella/
-├── endpoints/       # 426 — Intune, Winget app updates, proactive remediations
-├── infrastructure/  #  42 — Windows servers, Active Directory, networking, IIS
-├── collaboration/   #  23 — Exchange Online, Teams, SharePoint, M365 reporting
-├── security/        #  16 — CIS/NIST/PCI-DSS/HIPAA/SOC2/ISO27001 scanning, hardening
-├── cloud/           #  15 — Azure (incl. AVD), AWS, containers
+├── endpoints/       # 428 — Intune, Winget app updates, proactive remediations
+├── infrastructure/  #  45 — Windows servers, Active Directory, networking, IIS
+├── collaboration/   #  26 — Exchange Online, Teams, SharePoint, M365 reporting
+├── security/        #  21 — CIS/NIST/PCI-DSS/HIPAA/SOC2/ISO27001 scanning, hardening
+├── cloud/           #  29 — Azure (incl. AVD), AWS, containers
 ├── automation/      #   6 — CI/CD pipelines, infrastructure as code
 ├── data/            #   6 — SQL Server, MySQL, PostgreSQL, API health
 └── utilities/       #   5 — general-purpose helpers
@@ -66,12 +66,12 @@ BugFreeUmbrella/
 
 | Capability | Details |
 |-----------|---------|
-| **Intune management** | 25 scripts for compliance reporting, device maintenance, and Graph-based administration |
-| **Proactive remediations** | 51 detect/remediate pairs ready for Intune Proactive Remediations deployment |
-| **Winget app updates** | 35 managed applications (33 full detect/remediate pairs) covering browsers, runtimes, and productivity apps |
+| **Intune management** | 27 scripts for compliance reporting, device maintenance, and Graph-based administration |
+| **Proactive remediations** | 51 detect/remediate pairs (103 scripts) ready for Intune Proactive Remediations deployment |
+| **Winget app updates** | 35 managed applications with detect/remediate pairs covering browsers, runtimes, and productivity apps |
 | **Security & compliance** | Multi-framework scanning: CIS, NIST, PCI-DSS, HIPAA, SOC2, ISO27001 |
 | **Cloud automation** | Azure resource monitoring and AVD image builds, AWS EC2/S3 management, Kubernetes health checks |
-| **Server management** | 32 Windows server scripts for health monitoring, patch reporting, and event log analysis |
+| **Server management** | 35 Windows server scripts for health monitoring, patch reporting, and event log analysis |
 | **M365 administration** | Exchange mailbox and permission auditing, Teams and SharePoint reporting |
 
 **[Browse the full catalog](docs/Script-Catalog.md)** · **[Architecture overview](docs/ARCHITECTURE.md)**

@@ -41,7 +41,7 @@ flowchart LR
 | **Know what you need installed** | [Prerequisites.md](Prerequisites.md) |
 | **Find a specific script** | [Script-Catalog.md](Script-Catalog.md) |
 | **See scripts in action** | [Script-Examples.md](Script-Examples.md) |
-| **Grab copy-paste commands** | [RECIPES.md](RECIPES.md) — 80+ ready-to-run recipes |
+| **Grab copy-paste commands** | [RECIPES.md](RECIPES.md) — 65 ready-to-run recipes |
 | **Solve a specific problem** | [Common-Use-Cases.md](Common-Use-Cases.md) |
 | **Understand how it all fits together** | [ARCHITECTURE.md](ARCHITECTURE.md) |
 
@@ -49,15 +49,15 @@ flowchart LR
 
 | Domain | Contents | Guides |
 |---|---|---|
-| **endpoints/** (426 scripts) | Intune, Winget updates, proactive remediations, device health | [Intune-Management.md](Intune-Management.md) · [Intune-Sync-Guide.md](Intune-Sync-Guide.md) · [Winget-Updates.md](Winget-Updates.md) · [Proactive-Remediations.md](Proactive-Remediations.md) |
-| **infrastructure/** (42) | Windows servers, AD, network, virtualization, IIS | [Server-Management.md](Server-Management.md) · [Backup-and-Disaster-Recovery.md](Backup-and-Disaster-Recovery.md) |
-| **security/** (16) | CIS/NIST compliance, hardening, monitoring | [Security-Compliance.md](Security-Compliance.md) · [Security-Troubleshooting.md](Security-Troubleshooting.md) |
-| **collaboration/** (23) | M365, Exchange, Teams, SharePoint | [Microsoft-365-Cloud-Services.md](Microsoft-365-Cloud-Services.md) |
-| **cloud/** (15) | Azure, AVD, AWS, containers | [Azure-Virtual-Desktop.md](Azure-Virtual-Desktop.md) · [Azure-Compute-Gallery-Image-Builder.md](Azure-Compute-Gallery-Image-Builder.md) · [AWS-Guide.md](AWS-Guide.md) |
-| **data/** (6) | Databases, APIs | [Database-Administration.md](Database-Administration.md) · [API-Reference.md](API-Reference.md) |
-| **automation/** (6) | CI/CD, IaC | [Workflows.md](Workflows.md) · [Integration-Patterns.md](Integration-Patterns.md) |
-| **utilities/** (5) | General-purpose helpers | Browse via [Script-Catalog.md](Script-Catalog.md) |
-| Module | Installable module (built from the catalog; not published to PSGallery) | [Module.md](Module.md) |
+| **endpoints/** (428 scripts) | Intune, Winget updates, proactive remediations, device health | [Intune-Management.md](Intune-Management.md) · [Intune-Sync-Guide.md](Intune-Sync-Guide.md) · [Winget-Updates.md](Winget-Updates.md) · [Proactive-Remediations.md](Proactive-Remediations.md) |
+| **infrastructure/** (45 scripts) | Windows servers, AD, network, virtualization, IIS | [Server-Management.md](Server-Management.md) · [Backup-and-Disaster-Recovery.md](Backup-and-Disaster-Recovery.md) |
+| **security/** (21 scripts) | CIS/NIST compliance, hardening, monitoring | [Security-Compliance.md](Security-Compliance.md) · [Security-Troubleshooting.md](Security-Troubleshooting.md) |
+| **collaboration/** (26 scripts) | M365, Exchange, Teams, SharePoint | [Microsoft-365-Cloud-Services.md](Microsoft-365-Cloud-Services.md) |
+| **cloud/** (29 scripts) | Azure, AVD, AWS, containers | [Azure-Virtual-Desktop.md](Azure-Virtual-Desktop.md) · [Azure-Compute-Gallery-Image-Builder.md](Azure-Compute-Gallery-Image-Builder.md) · [AWS-Guide.md](AWS-Guide.md) |
+| **data/** (6 scripts) | Databases, APIs | [Database-Administration.md](Database-Administration.md) · [API-Reference.md](API-Reference.md) |
+| **automation/** (6 scripts) | CI/CD, IaC | [Workflows.md](Workflows.md) · [Integration-Patterns.md](Integration-Patterns.md) |
+| **utilities/** (5 scripts) | General-purpose helpers | Browse via [Script-Catalog.md](Script-Catalog.md) |
+| Module | Installable module (built from the catalog; PSGallery publish is optional via the release workflow) | [Module.md](Module.md) |
 
 ## Guides and Advanced Topics
 
