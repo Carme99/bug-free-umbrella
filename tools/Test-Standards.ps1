@@ -237,9 +237,10 @@ function Main {
 
         Write-Host "[*] Checking scripts against the standards contract..." -ForegroundColor Cyan
 
-        $files = Get-ChildItem -Path $script:ScriptsRoot -Recurse -Filter '*.ps1' |
+        $script:Findings.Clear()
+        $files = @(Get-ChildItem -Path $script:ScriptsRoot -Recurse -Filter '*.ps1' |
             Where-Object { $_.Name -notlike '*.Tests.ps1' } |
-            Sort-Object FullName
+            Sort-Object FullName)
 
         foreach ($file in $files) {
             $relative = ([IO.Path]::GetRelativePath($script:RepoRoot, $file.FullName)) -replace '\\', '/'
