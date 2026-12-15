@@ -174,23 +174,30 @@ mcp-server/
 ├── tsconfig.json         # ES2022, NodeNext, outDir build, strict
 ├── .gitignore            # node_modules, build
 ├── README.md             # Quick start + badges
+├── test/
+│   └── mcp.test.mjs      # node:test integration tests over stdio
 └── src/
     ├── index.ts          # Server, catalog index, all 5 tools, resource, prompt
-    └── tools/
-        ├── search.ts
-        ├── get_script.ts
-        ├── list_categories.ts
-        ├── get_script_help.ts
-        └── validate_script.ts
+    └── tools/README.md   # notes tool logic lives in index.ts
 ```
 
 ### Scripts
 
 ```bash
-npm run build   # tsc → build/
+npm run build   # clean build/ + tsc → build/
+npm test        # build + node --test test/*.test.mjs (9 integration tests)
 npm run start   # node build/index.js
 npm run dev     # tsx src/index.ts (no build, hot reload)
 ```
+
+### Testing
+
+`npm test` builds the server and spawns `build/index.js` over stdio to exercise
+initialize/version, `tools/list` (5 tools), catalog inventory (381 scripts,
+8 domains), search filters, script read/help/validate, path-traversal rejection,
+resources, prompts and unknown-tool errors. CI runs the same suite in the
+`MCP Server Build` job on Node 24. Update the inventory counts in the test when
+the catalog changes.
 
 ### Adding a New Tool
 
@@ -214,7 +221,7 @@ npm run dev     # tsx src/index.ts (no build, hot reload)
 4. Build and verify:
 
    ```bash
-   npm run build
+   npm test
    npx @modelcontextprotocol/inspector node build/index.js
    ```
 
@@ -228,9 +235,10 @@ The catalog is built **once at startup**. After adding or renaming scripts, rest
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
-| `Error: Cannot find module` on `node build/index.js` | Not built or wrong Node version | `node -v` must be ≥18; run `npm install && npm run build` |
+| `Error: Cannot find module` on `node build/index.js` | Not built or wrong Node version | `node -v` must be ≥18 (CI runs Node 24); run `npm install && npm run build` |
 | Claude shows “MCP server failed to start” | Wrong path in `claude_desktop_config.json` | Use an **absolute** path; verify `node build/index.js` works from a shell |
 | `Script not found` for a path that exists | Repo-relative path required | Use `scripts/...` from repo root, not an absolute or `mcp-server/...` path |
+| `Invalid script path` or `Path traversal detected` | Path is not a repo-relative `scripts/*.ps1` under the real scripts directory | Pass `scripts/<domain>/.../<Name>.ps1`; non-`.ps1` files, `..` traversal and symlink escapes are rejected by design |
 | Empty search results | Catalog out of date or query too narrow | Restart the server; try a broader `query` without `category` filter |
 | `stdout` logs breaking MCP | Logger wrote to stdout | All logs in this server use `console.error` (stderr) — never log to stdout |
 | Inspector shows 0 tools | Build is stale | `npm run build` then re-launch inspector |
