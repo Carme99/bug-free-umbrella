@@ -2,7 +2,7 @@
 
 > How the repository is organized, built, and shipped. 566 PowerShell scripts on disk — 381 catalogued across 8 technology domains plus 185 deprecated forwarding shims excluded from the catalog.
 
-**Applies to:** v2.0.0 "Coverage & Correctness" · **Last verified:** 2026-09-17
+**Applies to:** v2.2.0 "Cascade" - Release Safety and MCP Coverage · **Last verified:** 2026-12-15
 
 ---
 
@@ -56,7 +56,7 @@ flowchart LR
 
 ## 3. CI/CD Pipeline
 
-Every push/PR runs **six jobs** in `validate-powershell.yml` — `analyze` (PSScriptAnalyzer + policy rules + comment-based help), `syntax-check` (Language.Parser), `test` (Pester + per-script test mirror + module smoke with wrapper/catalog parity), `freshness` (Build-Catalog/-Docs/-Module `-Validate` plus `tools/Test-Standards.ps1`), `mcp-server` (install + build) and `summary` (the aggregate merge gate); supporting workflows keep the repo tidy and docs healthy.
+Every push/PR runs **six jobs** in `validate-powershell.yml` — `analyze` (PSScriptAnalyzer + comment-based help SYNOPSIS check), `syntax-check` (Language.Parser), `test` (Pester + per-script test mirror + module smoke with wrapper/catalog parity), `freshness` (Build-Catalog/-Docs/-Module `-Validate` plus `tools/Test-Standards.ps1`), `mcp-server` (install + build + Node integration tests + smoke) and `summary` (the aggregate merge gate); supporting workflows keep the repo tidy and docs healthy.
 
 ```mermaid
 flowchart TD
@@ -79,25 +79,26 @@ flowchart TD
 
 | Workflow | Trigger | Role |
 |---|---|---|
-| `validate-powershell.yml` | PRs + pushes to main | **Gating:** PSSA (fails on Error) + syntax check + **Pester tests** (fails on test failures; coverage informational) |
+| `validate-powershell.yml` | PRs + pushes to main | **Gating:** `analyze` (PSSA errors), `syntax-check`, `test` (Pester + mirror + module smoke; coverage informational), `freshness` (Build-*-Validate + Test-Standards), `mcp-server` (build + npm test + smoke), `summary` aggregate gate |
 | `issue-labeler.yml` | Issue open/edit | Auto-applies 36 technology/type/priority labels (28 technology + 6 issue type + 2 priority; resilient: bulk → per-label fallback → auto-create missing) |
 | `markdown-link-check.yml` | PRs touching `*.md`, push to main (`*.md`), weekly, manual | Gating lychee check over all repository Markdown; bot-blocked/flaky hosts excluded in the workflow args |
 | `stale.yml` | Daily | Marks/closes inactive issues (60d) and PRs (30d); `dependencies` PRs are exempt |
 | `pr-labeler.yml` | PR open/sync/reopen | Path-based PR labels from `.github/labeler.yml` via `actions/labeler@v7` |
 | `codeql.yml` | Push/PR on `mcp-server/**`, weekly, manual | CodeQL SAST for JavaScript/TypeScript, uploaded to code scanning |
 | `dependency-review.yml` | PRs to main | Fails high-severity dependency additions via `actions/dependency-review-action@v5` |
-| `release-module.yml` | `v*` tag push, manual | Builds/validates module, publishes to PSGallery when configured, creates/updates the GitHub Release with CHANGELOG notes and module zip |
+| `release-module.yml` | final `vX.Y.Z` tag push, manual dispatch | Runs `Test-ReleaseReadiness.ps1` (version carriers, tag/CHANGELOG parity, main ancestry on tags), builds/validates module, packages zip, publishes to PSGallery when configured, creates/updates the GitHub Release; manual dispatch rehearses without publishing |
 
 > **Note:** Pester tests run both locally (`Invoke-Pester` via `Tests/Pester.Config.psd1`) and in CI (`test` job in `validate-powershell.yml`). Coverage is enabled but not gating — low coverage does not fail the pipeline.
 ## 4. Release Process
 
-Releases are CHANGELOG-driven — the version lives only in `CHANGELOG.md`. (Pre-relaunch releases used weather-themed codenames; recent releases from v2.0.4 may add optional descriptive names alongside the semantic version.) A release PR bumps the changelog and module version; pushing the `vX.Y.Z` tag triggers `release-module.yml`, which validates the tag against the latest CHANGELOG heading, builds the module, creates/updates the GitHub Release with `tools/Get-ReleaseNotes.ps1` notes and a `BugFreeUmbrella-X.Y.Z.zip` asset, and (when `PSGALLERY_API_KEY` is configured) publishes to PSGallery.
+Releases are CHANGELOG-driven and validated across multiple version carriers — `CHANGELOG.md`, the module manifest (`BugFreeUmbrella.psd1`/`.psm1`), `docs/README.md`, `docs/Script-Catalog.md` and `mcp-server/package.json` must agree. (Pre-relaunch releases used weather-themed codenames; recent releases may add optional descriptive names alongside the semantic version.) A release PR updates the carriers and generated artifacts; tagging `vX.Y.Z` triggers `release-module.yml`, which runs `tools/Test-ReleaseReadiness.ps1` (semver tag, tag equals the latest CHANGELOG heading, version parity), checks that the tag commit is contained in `main`, builds the module, creates/updates the GitHub Release with `tools/Get-ReleaseNotes.ps1` notes and a `BugFreeUmbrella-X.Y.Z.zip` asset, and (when `PSGALLERY_API_KEY` is configured) publishes to PSGallery. Before tagging, a `workflow_dispatch` run rehearses the same readiness, notes, build and packaging path without publishing. See [RELEASING.md](RELEASING.md) for the full runbook.
 
 ```mermaid
 flowchart LR
     F[Feature branch] -->|PR| M[Merge to main]
-    M --> R[Release PR:<br/>chore: release vX.Y.Z<br/>CHANGELOG bump + rename]
-    R --> RT[Tag vX.Y.Z]
+    M --> R[Release PR:<br/>version carriers + CHANGELOG]
+    R --> G{Test-ReleaseReadiness<br/>carrier parity · latest heading}
+    G --> RT[Tag vX.Y.Z]
     RT --> REL[GitHub Release]
 ```
 
@@ -137,7 +138,7 @@ and is the PSGallery-facing reference. It **is** validated in CI: the `freshness
 `pwsh -File tools/Build-Docs.ps1 -Validate` and fails the pipeline when the committed
 document is stale.
 
-Module loads 381 generated wrapper functions (+3 helpers = 384 exported commands) via Build-Module, version from CHANGELOG, PSSA 0
+Module loads 381 generated wrapper functions (+3 helpers = 384 exported commands) via Build-Module; version carriers are synchronized across CHANGELOG, manifest, docs and package metadata (checked by `Test-ReleaseReadiness.ps1`), PSSA 0
 
 ```mermaid
 flowchart LR

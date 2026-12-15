@@ -61,7 +61,7 @@ try {
         throw "gh CLI not found. Install from https://cli.github.com/ and run 'gh auth login'."
     }
 
-    # Canonical label definitions — 48 labels (22 GitHub defaults + 27 domain + etc.)
+    # Canonical label definitions — loaded from .github/labels.json (56 labels).
     # Color values are 6-char hex without leading '#', as required by GitHub API.
     # Single source of truth: .github/labels.json, shared with .github/scripts/create-labels.ps1.
     # Both scripts previously carried their own copy (48 here, 46 there) and disagreed.

@@ -109,6 +109,14 @@ Describe 'Documentation facts and release carriers' {
             ((Read-RepoText 'mcp-server/package.json') | ConvertFrom-Json).version | Should -Be $version
         }
 
+        It 'architecture header and SECURITY supported versions track the module version' {
+            $manifest = Import-PowerShellDataFile -Path (Join-Path $repoRoot 'src/BugFreeUmbrella/BugFreeUmbrella.psd1')
+            $version = [string]$manifest.ModuleVersion
+            Read-RepoText 'docs/ARCHITECTURE.md' | Should -Match ([regex]::Escape("**Applies to:** v$version"))
+            $minor = (($version -split '\.')[0..1] -join '.')
+            Read-RepoText 'SECURITY.md' | Should -Match ("(?m)^\|\s*" + [regex]::Escape("$minor.x") + "\s*\|\s*:white_check_mark:")
+        }
+
         It 'CHANGELOG Last Updated is not older than the latest release heading' {
             $changelog = Read-RepoText 'CHANGELOG.md'
             $lastUpdatedMatch = [regex]::Match($changelog, '\*\*Last Updated\*\*:\s*(?<date>\d{4}-\d{2}-\d{2})')
