@@ -70,6 +70,23 @@ function Invoke-BUScript {
         $script:InvokeBUScript_Bound = @{}
     }
     process {
+        # Locate repository root once so resolved script paths can be contained to it.
+        $repoRoot = $null
+        $probe = $PSScriptRoot
+        if ([string]::IsNullOrWhiteSpace($probe)) { $probe = (Get-Location).Path }
+        $walkRoot = $probe
+        for ($r = 0; $r -lt 8; $r++) {
+            if ((Test-Path -LiteralPath (Join-Path $walkRoot 'scripts/.catalog/metadata.json')) -or
+                (Test-Path -LiteralPath (Join-Path $walkRoot 'src/BugFreeUmbrella/BugFreeUmbrella.psd1'))) {
+                $repoRoot = $walkRoot
+                break
+            }
+            $parentRoot = Split-Path -Parent $walkRoot
+            if ([string]::IsNullOrWhiteSpace($parentRoot) -or $parentRoot -eq $walkRoot) { break }
+            $walkRoot = $parentRoot
+        }
+        if (-not $repoRoot) { throw 'Repository root not found for Invoke-BUScript.' }
+
         $resolvedPath = $null
         $inputPath = if ($LiteralPath) { $LiteralPath } elseif ($Path) { $Path } else { $null }
         if (-not $inputPath) { throw "Path is required" }
@@ -86,10 +103,8 @@ function Invoke-BUScript {
         }
         else {
             # Try repo root walk
-            $probe = $PSScriptRoot
-            if ([string]::IsNullOrWhiteSpace($probe)) { $probe = (Get-Location).Path }
-            $walk = $probe
             $found = $null
+            $walk = $repoRoot
             for ($i = 0; $i -lt 6; $i++) {
                 $candidate = Join-Path $walk $inputPath
                 if (Test-Path -LiteralPath $candidate) { $found = (Resolve-Path $candidate).Path; break }
@@ -105,31 +120,31 @@ function Invoke-BUScript {
                 try {
                     $entry = Get-BUScript -Name $inputPath -ErrorAction SilentlyContinue | Select-Object -First 1
                     if ($entry) {
-                        $repoRoot = $null
-                        $w = $PSScriptRoot
-                        if ([string]::IsNullOrWhiteSpace($w)) { $w = (Get-Location).Path }
-                        for ($k = 0; $k -lt 6; $k++) {
-                            if (Test-Path (Join-Path $w 'scripts/.catalog/metadata.json')) { $repoRoot = $w; break }
-                            $p = Split-Path -Parent $w
-                            if ([string]::IsNullOrWhiteSpace($p) -or $p -eq $w) { break }
-                            $w = $p
-                        }
-                        if ($repoRoot) {
-                            $candidate = Join-Path $repoRoot "scripts/$($entry.path -replace '^scripts/', '')"
-                            if (Test-Path $candidate) { $resolvedPath = $candidate }
-                            else { $resolvedPath = Join-Path $repoRoot $entry.path }
-                        }
+                        $candidate = Join-Path $repoRoot "scripts/$($entry.path -replace '^scripts/', '')"
+                        if (Test-Path -LiteralPath $candidate) { $resolvedPath = $candidate }
+                        else { $resolvedPath = Join-Path $repoRoot $entry.path }
                     }
-                } catch {}
+                } catch { Write-Verbose "Get-BUScript lookup failed for '$inputPath': $($_.Exception.Message)" }
             }
         }
         if (-not $resolvedPath -or -not (Test-Path -LiteralPath $resolvedPath)) {
             throw "Script not found: '$inputPath' — not found"
         }
+        if ([IO.Path]::GetExtension($resolvedPath) -ine '.ps1') {
+            throw "Path '$inputPath' is not a PowerShell script (.ps1)."
+        }
+        $canonicalRoot = (Resolve-Path -LiteralPath $repoRoot -ErrorAction Stop).Path
+        $canonicalPath = (Resolve-Path -LiteralPath $resolvedPath -ErrorAction Stop).Path
+        $rootPrefix = $canonicalRoot.TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar
+        if (-not $canonicalPath.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+            throw "Path '$inputPath' resolves outside the repository root and cannot be invoked."
+        }
+        $resolvedPath = $canonicalPath
+
         # Validate parse
         $tokens = $null
         $parseErrors = $null
-        $null = [System.Management.Automation.Language.Parser]::ParseFile($resolvedPath, [ref]$tokens, [ref]$parseErrors)
+        $ast = [System.Management.Automation.Language.Parser]::ParseFile($resolvedPath, [ref]$tokens, [ref]$parseErrors)
         if ($parseErrors -and $parseErrors.Count -gt 0) {
             throw "Parse errors in '$resolvedPath': $($parseErrors[0].Message)"
         }
@@ -141,21 +156,34 @@ function Invoke-BUScript {
         # Inspect target for ShouldProcess support via AST
         $hasShouldProcess = $false
         try {
-            $content = Get-Content -LiteralPath $resolvedPath -Raw
-            if ($content -match '\[CmdletBinding.*SupportsShouldProcess') { $hasShouldProcess = $true }
-        } catch {}
-        if ($PSCmdlet.ShouldProcess($resolvedPath, 'Invoke script')) {
-            if ($WhatIfPreference.IsPresent -and -not $hasShouldProcess) {
-                Write-Warning "Target script does not support -WhatIf; showing ShouldProcess message instead."
+            if ($ast.ParamBlock -and $ast.ParamBlock.Attributes) {
+                foreach ($attr in $ast.ParamBlock.Attributes) {
+                    if ($attr.TypeName.Name -eq 'CmdletBinding') {
+                        foreach ($named in $attr.NamedArguments) {
+                            if ($named.ArgumentName -eq 'SupportsShouldProcess') { $hasShouldProcess = $true }
+                        }
+                    }
+                }
+            }
+            if (-not $hasShouldProcess -and $ast.Extent.Text -match '\$PSCmdlet\.ShouldProcess') {
+                $hasShouldProcess = $true
+            }
+        } catch { Write-Verbose "ShouldProcess probe failed: $($_.Exception.Message)" }
+
+        $isWhatIf = [bool]$WhatIfPreference
+        if ($isWhatIf) {
+            if ($hasShouldProcess) {
+                # Let the target script render its own -WhatIf preview instead of swallowing it.
+                $output = if ($forward.Count -gt 0) { & $resolvedPath @forward -WhatIf } else { & $resolvedPath -WhatIf }
+                if ($PassThru -and $null -ne $output) { return $output }
                 return
             }
-            $output = $null
-            if ($forward.Count -gt 0) {
-                $output = & $resolvedPath @forward
-            }
-            else {
-                $output = & $resolvedPath
-            }
+            [void]$PSCmdlet.ShouldProcess($resolvedPath, 'Invoke script')
+            Write-Warning "Target script does not support -WhatIf; showing ShouldProcess message instead."
+            return
+        }
+        if ($PSCmdlet.ShouldProcess($resolvedPath, 'Invoke script')) {
+            $output = if ($forward.Count -gt 0) { & $resolvedPath @forward } else { & $resolvedPath }
             if ($PassThru -and $null -ne $output) { return $output }
         }
     }
@@ -185,14 +213,12 @@ function Register-BUCompleter {
     param()
     $domains = @('automation', 'cloud', 'collaboration', 'data', 'endpoints', 'infrastructure', 'security', 'utilities')
     $catalog = $null
-    try { $catalog = Get-BUCatalog } catch {}
+    try { $catalog = Get-BUCatalog } catch { Write-Verbose "Completer catalog load failed: $($_.Exception.Message)" }
     $categories = @()
     if ($catalog) {
-        $categories = @($catalog.scripts.category | Sort-Object -Unique)
+        $categories = @($catalog.scripts | ForEach-Object { ($_.category -split '/')[0] } | Sort-Object -Unique)
     }
-    else {
-        $categories = $domains
-    }
+    if (-not $categories) { $categories = $domains }
     $categoryCompleter = {
         param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
         $cats = $categories
@@ -203,11 +229,27 @@ function Register-BUCompleter {
     }.GetNewClosure()
     Register-ArgumentCompleter -CommandName Get-BUScript -ParameterName Category -ScriptBlock $categoryCompleter -ErrorAction SilentlyContinue
     Register-ArgumentCompleter -CommandName Invoke-BUScript -ParameterName Category -ScriptBlock $categoryCompleter -ErrorAction SilentlyContinue
-    Register-ArgumentCompleter -CommandName Invoke-BUScript -ParameterName Path -ScriptBlock $categoryCompleter -ErrorAction SilentlyContinue
+    $pathCompleter = {
+        param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
+        $entries = $null
+        try { $entries = @((Get-BUCatalog).scripts) } catch { Write-Verbose "Path completer catalog load failed: $($_.Exception.Message)" }
+        if (-not $entries) { return }
+        $prefix = if ($null -ne $wordToComplete) { $wordToComplete.ToLowerInvariant() } else { '' }
+        $entries |
+            ForEach-Object { [pscustomobject]@{ Candidate = "scripts/$($_.path)"; Name = $_.name; Synopsis = $_.synopsis } } |
+            Where-Object { $_.Candidate.ToLowerInvariant().StartsWith($prefix) } |
+            Sort-Object Candidate |
+            Select-Object -First 100 |
+            ForEach-Object {
+                $tip = "$($_.Name) - $($_.Synopsis)"
+                [System.Management.Automation.CompletionResult]::new($_.Candidate, $_.Candidate, 'ParameterValue', $tip)
+            }
+    }.GetNewClosure()
+    Register-ArgumentCompleter -CommandName Invoke-BUScript -ParameterName Path -ScriptBlock $pathCompleter -ErrorAction SilentlyContinue
     $nameCompleter = {
         param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
         $names = $null
-        try { $names = (Get-BUCatalog).scripts.name } catch {}
+        try { $names = (Get-BUCatalog).scripts.name } catch { Write-Verbose "Name completer catalog load failed: $($_.Exception.Message)" }
         if (-not $names) { return }
         $names | Where-Object { $_ -like "$wordToComplete*" } | ForEach-Object {
             [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)
@@ -215,9 +257,8 @@ function Register-BUCompleter {
     }.GetNewClosure()
     Register-ArgumentCompleter -CommandName Get-BUScript -ParameterName Name -ScriptBlock $nameCompleter -ErrorAction SilentlyContinue
     Register-ArgumentCompleter -CommandName Get-BUScript -ParameterName Search -ScriptBlock $nameCompleter -ErrorAction SilentlyContinue
-    Register-ArgumentCompleter -CommandName Invoke-BUScript -ParameterName Name -ScriptBlock $nameCompleter -ErrorAction SilentlyContinue
-    Write-Verbose "Registered BU completers for 8 domains"
+    Write-Verbose "Registered BU completers for $($categories.Count) domains"
 }
 
 # Auto-register on import
-try { Register-BUCompleter -ErrorAction SilentlyContinue } catch {}
+try { Register-BUCompleter -ErrorAction SilentlyContinue } catch { Write-Verbose "Completer auto-registration failed: $($_.Exception.Message)" }
