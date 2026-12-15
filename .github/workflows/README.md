@@ -195,6 +195,22 @@ as stale/dependencies that other workflows or maintainers set by hand).
 
 ## 🚀 Setup & Configuration
 
+### 10. **Workflow Lint** (`workflow-lint.yml`)
+
+**Purpose:** Lint every GitHub Actions workflow with actionlint on workflow changes
+
+**Triggers:**
+- Push to main or develop touching `.github/workflows/**`
+- Pull requests targeting main or develop touching `.github/workflows/**`
+- Manual trigger via workflow_dispatch
+
+**What it does:**
+- Pulls the pinned `rhysd/actionlint:1.7.12` container image and lints `.github/workflows/*.yml`
+- Ignores ShellCheck `SC2129` to match the existing multi-echo shell-step style
+- Runs with read-only contents permission, workflow-level concurrency and a 10-minute timeout
+
+---
+
 ### Prerequisites
 
 Only the Release Module workflow uses a secret, and it is optional:

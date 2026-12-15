@@ -80,6 +80,7 @@ flowchart TD
 | Workflow | Trigger | Role |
 |---|---|---|
 | `validate-powershell.yml` | PRs + pushes to main | **Gating:** `analyze` (PSSA errors), `syntax-check`, `test` (Pester + mirror + module smoke; coverage informational), `freshness` (Build-*-Validate + Test-Standards), `mcp-server` (build + npm test + smoke), `summary` aggregate gate |
+| `workflow-lint.yml` | Push/PR touching `.github/workflows/**`, manual | Lints all workflow files with pinned `rhysd/actionlint:1.7.12` (ignores SC2129); read-only permissions, 10-minute timeout |
 | `issue-labeler.yml` | Issue open/edit | Auto-applies 36 technology/type/priority labels (28 technology + 6 issue type + 2 priority; resilient: bulk → per-label fallback → auto-create missing) |
 | `markdown-link-check.yml` | PRs touching `*.md`, push to main (`*.md`), weekly, manual | Gating lychee check over all repository Markdown; bot-blocked/flaky hosts excluded in the workflow args |
 | `stale.yml` | Daily | Marks/closes inactive issues (60d) and PRs (30d); `dependencies` PRs are exempt |
