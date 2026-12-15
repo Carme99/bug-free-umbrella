@@ -27,6 +27,11 @@ Describe 'Repository automation contracts' {
     }
 
     Context 'Dependabot configuration' {
+        It 'does not configure an unused NuGet ecosystem' {
+            $raw = Read-RepoText '.github/dependabot.yml'
+            $raw | Should -Not -Match 'package-ecosystem:\s*"nuget"'
+        }
+
         It 'tracks GitHub Actions and npm with grouped minor/patch updates' {
             $raw = Read-RepoText '.github/dependabot.yml'
             $raw | Should -Match 'package-ecosystem:\s*"github-actions"'
