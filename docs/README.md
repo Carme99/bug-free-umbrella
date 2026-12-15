@@ -4,7 +4,7 @@
 
 Documentation lives **with the code** — every page here is versioned, reviewable in PRs, and ships with each release. There is no separate wiki to drift out of date.
 
-**Current release:** [v2.1.0 "Aurora" - Automation and Supply Chain](../CHANGELOG.md) · **Docs updated:** 2026-12-15
+**Current release:** [v2.2.0 "Cascade" - Release Safety and MCP Coverage](../CHANGELOG.md) · **Docs updated:** 2026-12-15
 
 ---
 
