@@ -9,6 +9,9 @@
 .PARAMETER DryRun
     If specified, shows what labels would be created without actually creating them.
 
+.PARAMETER Repo
+    Repository slug in owner/repo form. Defaults to the current gh repository.
+
 .EXAMPLE
     PS C:\> .\create-labels.ps1
     Creates all labels in the repository.
@@ -28,7 +31,11 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory=$false)]
-    [switch]$DryRun
+    [switch]$DryRun,
+
+    [Parameter(Mandatory=$false)]
+    [ValidatePattern('^[^/]+/[^/]+$')]
+    [string]$Repo
 )
 
 $ErrorActionPreference = 'Stop'
@@ -42,12 +49,17 @@ try {
     exit 1
 }
 
-# Check if we're in a git repository
+# Resolve the target repository explicitly so every gh call addresses the same repo.
 try {
-    $repo = gh repo view --json nameWithOwner -q .nameWithOwner
-    Write-Host "📦 Repository: $repo" -ForegroundColor Cyan
+    if ([string]::IsNullOrWhiteSpace($Repo)) {
+        $Repo = (gh repo view --json nameWithOwner -q .nameWithOwner 2>&1 | Out-String).Trim()
+        if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($Repo)) {
+            throw "Not in a git repository or gh not authenticated: $Repo"
+        }
+    }
+    Write-Host "📦 Repository: $Repo" -ForegroundColor Cyan
 } catch {
-    Write-Host "❌ Error: Not in a git repository or gh not authenticated" -ForegroundColor Red
+    Write-Host "❌ Error: $($_.Exception.Message)" -ForegroundColor Red
     exit 1
 }
 
@@ -83,25 +95,42 @@ $updated = 0
 $skipped = 0
 $errors = 0
 
+$existingByName = @{}
+if (-not $DryRun) {
+    # Fetch once with an explicit repo and limit: gh label list defaults to 30
+    # results, which silently misclassified labels past the first page as missing.
+    $existingRaw = gh label list --repo $Repo --limit 100 --json name,color,description 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "❌ Error listing labels: $existingRaw" -ForegroundColor Red
+        exit 1
+    }
+    try {
+        foreach ($existingItem in @($existingRaw | Out-String | ConvertFrom-Json)) {
+            $existingByName[[string]$existingItem.name] = $existingItem
+        }
+    } catch {
+        Write-Host "❌ Error parsing label list: $($_.Exception.Message)" -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "🔎 Found $($existingByName.Count) existing labels" -ForegroundColor Gray
+}
+
 foreach ($label in $labels) {
     $name = $label.name
     $color = $label.color
     $description = $label.description
 
     if ($DryRun) {
-        Write-Host "[DRY RUN] Would create: " -NoNewline -ForegroundColor Gray
+        Write-Host "[DRY RUN] Would sync: " -NoNewline -ForegroundColor Gray
         Write-Host "$name " -NoNewline -ForegroundColor White
         Write-Host "($description)" -ForegroundColor Gray
         continue
     }
 
     try {
-        # Check if label already exists
-        $existingLabel = gh label list --json name --jq ".[] | select(.name == `"$name`")" 2>&1
-
-        if ($LASTEXITCODE -eq 0 -and $existingLabel) {
+        if ($existingByName.ContainsKey($name)) {
             # Label exists, update it
-            $updateResult = gh label edit $name --color $color --description $description 2>&1
+            $updateResult = gh label edit $name --repo $Repo --color $color --description $description 2>&1
 
             if ($LASTEXITCODE -eq 0) {
                 Write-Host "🔄 Updated: " -NoNewline -ForegroundColor Yellow
@@ -116,7 +145,7 @@ foreach ($label in $labels) {
             }
         } else {
             # Label doesn't exist, create it
-            $result = gh label create $name --color $color --description $description 2>&1
+            $result = gh label create $name --repo $Repo --color $color --description $description 2>&1
 
             if ($LASTEXITCODE -eq 0) {
                 Write-Host "✅ Created: " -NoNewline -ForegroundColor Green
@@ -149,7 +178,7 @@ if ($DryRun) {
 } else {
     Write-Host "✅ Label creation complete!" -ForegroundColor Green
     Write-Host "   View labels: gh label list" -ForegroundColor Gray
-    Write-Host "   Or visit: https://github.com/$repo/labels" -ForegroundColor Gray
+    Write-Host "   Or visit: https://github.com/$Repo/labels" -ForegroundColor Gray
 }
 
 if ($errors -gt 0) {
