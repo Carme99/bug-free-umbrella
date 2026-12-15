@@ -202,6 +202,8 @@ const SearchScriptsSchema = z.object({
 
 const GetScriptSchema = z.object({
   path: z.string().describe("Repo-relative script path, e.g. scripts/cloud/azure/core/Monitor-AzureResources.ps1"),
+  startLine: z.number().int().min(1).optional().describe("1-based first line of the preview window (default 1)"),
+  lineCount: z.number().int().min(1).max(500).optional().describe("Maximum lines to return in the preview (default 200, max 500)"),
 });
 
 const GetScriptHelpSchema = z.object({
@@ -301,18 +303,29 @@ function handleGetScript(args: unknown) {
   const absPath = resolveScriptFile(parsed.path);
   const content = fs.readFileSync(absPath, "utf-8");
   const lines = content.split(/\r?\n/);
-  const preview = lines.slice(0, 200).join("\n");
+  const totalLines = lines.length;
+  const startLine = parsed.startLine ?? 1;
+  const lineCount = parsed.lineCount ?? 200;
+  const startIndex = startLine - 1;
+  const selected = lines.slice(startIndex, startIndex + lineCount);
+  const endLine = selected.length > 0 ? startLine + selected.length - 1 : startLine - 1;
+  const preview = selected.join("\n");
   const helpBlock = extractHelpBlock(content);
   const synopsis = parseSynopsis(lines.slice(0, 50).join("\n"));
   return {
     path: parsed.path,
     name: path.basename(parsed.path, ".ps1"),
     synopsis,
-    lineCount: lines.length,
+    lineCount: totalLines,
     helpBlock: helpBlock ? helpBlock.slice(0, 8000) : null,
     preview,
-    truncated: lines.length > 200,
-    totalLines: lines.length,
+    startLine,
+    endLine,
+    returnedLines: selected.length,
+    hasMoreBefore: startLine > 1,
+    hasMoreAfter: endLine < totalLines,
+    truncated: endLine < totalLines,
+    totalLines,
   };
 }
 
@@ -414,11 +427,13 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "get_script",
-        description: "Get full script content and help (first 200 lines + help block)",
+        description: "Get script content and help with optional line-range pagination (default first 200 lines + help block)",
         inputSchema: {
           type: "object",
           properties: {
             path: { type: "string", description: "Repo-relative script path, e.g. scripts/cloud/azure/core/Monitor-AzureResources.ps1" },
+            startLine: { type: "number", description: "1-based first line of the preview window (default 1)", minimum: 1 },
+            lineCount: { type: "number", description: "Max lines to return in the preview (default 200, max 500)", minimum: 1, maximum: 500 },
           },
           required: ["path"],
         },

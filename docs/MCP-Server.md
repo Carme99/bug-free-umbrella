@@ -49,7 +49,7 @@ All logging goes to **stderr** — stdout is reserved for MCP transport.
 | Tool | Description | Input | Output |
 |------|-------------|-------|--------|
 | `search_scripts` | Fuzzy search by name / synopsis / category | `query` (string, required), `category`? (domain), `limit`? (1–50, default 10) | Array of `{ path, name, category, subcategory, synopsis }` |
-| `get_script` | Full script content + help | `path` (repo-relative, required) | `{ path, name, synopsis, lineCount, helpBlock, preview (200 lines), truncated, totalLines }` |
+| `get_script` | Script content + help with optional line window | `path` (repo-relative, required), `startLine`? (1-based, default 1), `lineCount`? (1–500, default 200) | `{ path, name, synopsis, lineCount, helpBlock, preview, startLine, endLine, returnedLines, hasMoreBefore, hasMoreAfter, truncated, totalLines }` |
 | `list_categories` | All 8 domains + subcategories with counts | — | `{ totalScripts, totalDomains, domains: [{ domain, count, subcategories }] }` |
 | `get_script_help` | Comment-based help (`<# ... #>`) | `path` (required) | `{ path, help }` or `{ help: null, message }` |
 | `validate_script` | PSScriptAnalyzer-lite checks | `path` (required) | `{ passed, checks, issues, summary }` |
@@ -77,8 +77,9 @@ All logging goes to **stderr** — stdout is reserved for MCP transport.
 **get_script:**
 
 ```json
-{ "path": "scripts/infrastructure/windows/monitoring/Monitor-ServerHealth.ps1" }
-// → { "synopsis": "...", "preview": "<first 200 lines>", "helpBlock": "<# ... #>", "truncated": true }
+{ "path": "scripts/infrastructure/windows/monitoring/Monitor-ServerHealth.ps1", "startLine": 1, "lineCount": 200 }
+// → { "synopsis": "...", "preview": "<200-line window>", "startLine": 1, "endLine": 200,
+//     "returnedLines": 200, "hasMoreBefore": false, "hasMoreAfter": true, "truncated": true, "helpBlock": "<# ... #>" }
 ```
 
 **validate_script:**
