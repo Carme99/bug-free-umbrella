@@ -122,4 +122,18 @@ Describe 'Update-StandardVersion tool contract' {
         $run.ExitCode | Should -Be 1
         $run.Output | Should -Match 'Repository root not found'
     }
+
+    It "emits one -PassThru object per rewritten file" {
+        $fixture = New-UpdateFixture
+        try {
+            $toolQuoted = $script:tool -replace "'", "''"
+            $command = "& '$toolQuoted' -Path '$($fixture.Root)' -FromVersion '1.0.0' -ToVersion '2.5.0' -FromDate '2026-08-23' -ToDate '2027-01-15' -PassThru 6>`$null | Measure-Object | Select-Object -ExpandProperty Count"
+            $output = & pwsh -NoProfile -Command $command 2>&1 | Out-String
+            $LASTEXITCODE | Should -Be 0
+            $output.Trim() | Should -Be '2'
+        }
+        finally {
+            Remove-Item -LiteralPath $fixture.Root -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
 }

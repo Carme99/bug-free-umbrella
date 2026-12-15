@@ -44,6 +44,10 @@ if [ "$1" = "label" ] && [ "$2" = "list" ]; then
   printf '%s\n' '[{"name":"bug","color":"d73a49","description":"Bug"}]'
   exit 0
 fi
+if [ "$1" = "label" ] && [ "$2" = "edit" ] && [ -n "$GH_FAIL_EDIT" ]; then
+  echo "HTTP 403 forbidden" >&2
+  exit 1
+fi
 if [ "$1" = "label" ] && { [ "$2" = "edit" ] || [ "$2" = "create" ]; }; then exit 0; fi
 exit 1
 '@
@@ -111,6 +115,22 @@ exit 1
             ($run.Calls | Where-Object { $_ -match '^label ' }).Count | Should -Be 0
         }
         finally {
+            Remove-Item -LiteralPath $fixture.Root -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It "counts failed label updates as errors and exits non-zero" {
+        $fixture = New-LabelsFixture
+        $oldFail = $env:GH_FAIL_EDIT
+        try {
+            $env:GH_FAIL_EDIT = '1'
+            $run = Invoke-CreateLabels -Fixture $fixture -Arguments @('-Repo', 'Carme99/bug-free-umbrella')
+            $run.ExitCode | Should -Be 1
+            $run.Output | Should -Match 'Error updating bug'
+            $run.Output | Should -Match 'Errors:\s+1'
+        }
+        finally {
+            $env:GH_FAIL_EDIT = $oldFail
             Remove-Item -LiteralPath $fixture.Root -Recurse -Force -ErrorAction SilentlyContinue
         }
     }
