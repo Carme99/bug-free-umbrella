@@ -104,12 +104,28 @@ function Get-BUCatalog {
             $walk2 = $p2
         }
         if (-not $scriptsRoot) { throw "Catalog not found at $catalogPath and no scripts folder found" }
-        $files = Get-ChildItem -Path $scriptsRoot -Filter '*.ps1' -Recurse -File | Sort-Object FullName
+        # Mirror tools/Build-Catalog.ps1 and the MCP server: deprecated forwarding shim
+        # trees stay on disk and in CI, but never enter the catalog view.
+        $excludedTrees = @(
+            'endpoints/devices/winget'
+            'endpoints/devices/proactive-remediations'
+        )
+        $scriptsRootFull = (Resolve-Path -LiteralPath $scriptsRoot).Path.TrimEnd('\', '/')
+        $files = Get-ChildItem -Path $scriptsRootFull -Filter '*.ps1' -Recurse -File | Where-Object {
+            if ($_.Name -like '*.Tests.ps1') { return $false }
+            $rel = ([System.IO.Path]::GetRelativePath($scriptsRootFull, $_.FullName)) -replace '\\', '/'
+            foreach ($tree in $excludedTrees) {
+                if ($rel.StartsWith("$tree/", [System.StringComparison]::Ordinal)) { return $false }
+            }
+            return $true
+        } | Sort-Object FullName
         $entries = foreach ($f in $files) {
+            $rel = ([System.IO.Path]::GetRelativePath($scriptsRootFull, $f.FullName)) -replace '\\', '/'
+            $dir = ([System.IO.Path]::GetDirectoryName($rel)) -replace '\\', '/'
             [PSCustomObject]@{
-                path              = $f.FullName.Replace($scriptsRoot, 'scripts').Replace('\', '/')
+                path              = $rel
                 name              = $f.Name
-                category          = ($f.DirectoryName.Replace($scriptsRoot, '').Trim('/\') -replace '\\', '/')
+                category          = $dir
                 synopsis          = 'No synopsis available.'
                 description       = ''
                 tags              = @()
