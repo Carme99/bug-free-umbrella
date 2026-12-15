@@ -21,7 +21,7 @@ No copy-paste. No guessing paths.
 | Tool | Description | Input |
 |------|-------------|-------|
 | `search_scripts` | Fuzzy search by name / synopsis / category | `query` (string), `category`? (domain), `limit`? (1–50, default 10) |
-| `get_script` | Full script content (first 200 lines + help block) | `path` (repo-relative) |
+| `get_script` | Script content + help with optional line window (default first 200 lines) | `path` (repo-relative), `startLine`? (default 1), `lineCount`? (default 200, max 500) |
 | `list_categories` | All 8 domains + subcategories with counts | — |
 | `get_script_help` | Comment-based help (`<# ... #>`) | `path` |
 | `validate_script` | PSScriptAnalyzer-lite checks (SYNOPSIS, CmdletBinding, ErrorActionPreference) | `path` |
@@ -33,7 +33,7 @@ No copy-paste. No guessing paths.
 ```bash
 cd mcp-server
 npm install
-npm test        # clean build + 9 integration tests
+npm test        # clean build + 11 integration tests
 # smoke test — should print indexed count to stderr and wait for MCP messages
 node build/index.js
 ```

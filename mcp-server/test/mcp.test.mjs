@@ -181,6 +181,60 @@ test("get_script returns preview and help for a catalogued script", async () => 
   }
 });
 
+test("get_script paginates with startLine and lineCount", async () => {
+  const client = await startServer();
+  try {
+    const full = await client.callTool("get_script", { path: knownPath });
+    assert.equal(full.isError, false);
+    assert.equal(full.json.startLine, 1);
+    assert.equal(full.json.hasMoreBefore, false);
+    assert.ok(full.json.returnedLines > 0);
+    assert.equal(full.json.endLine, full.json.returnedLines);
+
+    const page = await client.callTool("get_script", { path: knownPath, startLine: 2, lineCount: 3 });
+    assert.equal(page.isError, false);
+    assert.equal(page.json.startLine, 2);
+    assert.equal(page.json.returnedLines, 3);
+    assert.equal(page.json.endLine, 4);
+    assert.equal(page.json.preview.split("\n").length, 3);
+    assert.equal(page.json.hasMoreBefore, true);
+    assert.equal(page.json.hasMoreAfter, true);
+    assert.equal(page.json.truncated, true);
+    assert.equal(page.json.totalLines, full.json.totalLines);
+
+    const tail = await client.callTool("get_script", {
+      path: knownPath,
+      startLine: full.json.totalLines,
+      lineCount: 5,
+    });
+    assert.equal(tail.isError, false);
+    assert.equal(tail.json.startLine, full.json.totalLines);
+    assert.equal(tail.json.endLine, full.json.totalLines);
+    assert.equal(tail.json.returnedLines, 1);
+    assert.equal(tail.json.hasMoreAfter, false);
+    assert.equal(tail.json.truncated, false);
+  } finally {
+    await client.close();
+  }
+});
+
+test("get_script rejects invalid pagination parameters", async () => {
+  const client = await startServer();
+  try {
+    for (const args of [
+      { path: knownPath, startLine: 0 },
+      { path: knownPath, lineCount: 0 },
+      { path: knownPath, lineCount: 501 },
+      { path: knownPath, startLine: 1.5 },
+    ]) {
+      const result = await client.callTool("get_script", args);
+      assert.equal(result.isError, true, `expected rejection for ${JSON.stringify(args)}`);
+    }
+  } finally {
+    await client.close();
+  }
+});
+
 test("script path validation rejects traversal, non-ps1 and missing files", async () => {
   const client = await startServer();
   try {
