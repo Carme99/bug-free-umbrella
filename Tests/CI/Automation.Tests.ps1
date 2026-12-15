@@ -140,6 +140,15 @@ Describe 'Repository automation contracts' {
             Read-RepoText '.github/workflows/README.md' | Should -Match 'workflow-lint\.yml'
         }
 
+        It 'retries pinned module installs after transient PSGallery failures' {
+            $validate = Read-RepoText '.github/workflows/validate-powershell.yml'
+            $validate | Should -Match 'for \(\$attempt = 1; \$attempt -le 3; \$attempt\+\+\)'
+            $validate | Should -Match 'Failed to install Pester after 3 attempts\.'
+            $validate | Should -Match 'Failed to install PSScriptAnalyzer after 3 attempts\.'
+            $release = Read-RepoText '.github/workflows/release-module.yml'
+            $release | Should -Match 'Failed to install PSScriptAnalyzer after 3 attempts\.'
+        }
+
         It 'runs the MCP server test suite on Node 24 after building' {
             $wf = Read-RepoText '.github/workflows/validate-powershell.yml'
             $wf | Should -Match "node-version:\s*'24'"
