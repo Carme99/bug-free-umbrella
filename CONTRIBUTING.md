@@ -249,7 +249,8 @@ Every script must have a mirrored test file: `scripts/<path>/<Name>.ps1` maps to
 
 2. **Test Your Changes** - Verify the script works as expected
 
-3. **Update Documentation** - Add examples or update README if needed. Markdown link integrity is checked automatically by `markdown-link-check.yml` (lychee) on PRs touching `*.md` and weekly — `fail: false` so it warns rather than blocks, but please fix broken links when flagged.
+3. **Update Documentation** - Add examples or update README if needed. Markdown link integrity is checked automatically by `markdown-link-check.yml` (lychee) on PRs touching `*.md` and weekly — `fail: true` so broken links block the PR; please fix them when flagged.
+
 ### PR Guidelines
 
 - Clear title and description

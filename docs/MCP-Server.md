@@ -186,9 +186,9 @@ mcp-server/
 
 ```bash
 npm run build   # clean build/ + tsc → build/
-npm test        # build + node --test test/*.test.mjs (9 integration tests)
+npm test        # build + node --test test/*.test.mjs (11 integration tests)
 npm run start   # node build/index.js
-npm run dev     # tsx src/index.ts (no build, hot reload)
+npm run dev     # tsx src/index.ts (no build; restart to reload)
 ```
 
 ### Testing

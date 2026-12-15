@@ -15,7 +15,7 @@ $pesterConfig = New-PesterConfiguration -Hashtable $config
 Invoke-Pester -Configuration $pesterConfig
 
 # Run a single test file
-Invoke-Pester -Path ./Tests/Script.Tests.ps1
+Invoke-Pester -Path ./Tests/CLI.Tests.ps1
 
 # Lint a script
 Invoke-ScriptAnalyzer -Path ./YourScript.ps1

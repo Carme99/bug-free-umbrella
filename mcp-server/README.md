@@ -106,7 +106,7 @@ cat /tmp/mcp.log
 ## Development
 
 ```bash
-npm run dev   # tsx watch — no build needed
+npm run dev   # tsx src/index.ts — no build needed; restart to reload
 npm run build # clean build/ + tsc → build/
 npm test      # build + node --test test/*.test.mjs
 ```
