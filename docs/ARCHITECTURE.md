@@ -91,7 +91,7 @@ flowchart TD
 > **Note:** Pester tests run both locally (`Invoke-Pester` via `Tests/Pester.Config.psd1`) and in CI (`test` job in `validate-powershell.yml`). Coverage is enabled but not gating — low coverage does not fail the pipeline.
 ## 4. Release Process
 
-Releases are CHANGELOG-driven — the version lives only in `CHANGELOG.md`. (Pre-relaunch releases used weather-themed codenames; that scheme is retired.) A release PR bumps the changelog and module version; pushing the `vX.Y.Z` tag triggers `release-module.yml`, which validates the tag against the latest CHANGELOG heading, builds the module, creates/updates the GitHub Release with `tools/Get-ReleaseNotes.ps1` notes and a `BugFreeUmbrella-X.Y.Z.zip` asset, and (when `PSGALLERY_API_KEY` is configured) publishes to PSGallery.
+Releases are CHANGELOG-driven — the version lives only in `CHANGELOG.md`. (Pre-relaunch releases used weather-themed codenames; recent releases from v2.0.4 may add optional descriptive names alongside the semantic version.) A release PR bumps the changelog and module version; pushing the `vX.Y.Z` tag triggers `release-module.yml`, which validates the tag against the latest CHANGELOG heading, builds the module, creates/updates the GitHub Release with `tools/Get-ReleaseNotes.ps1` notes and a `BugFreeUmbrella-X.Y.Z.zip` asset, and (when `PSGALLERY_API_KEY` is configured) publishes to PSGallery.
 
 ```mermaid
 flowchart LR
@@ -101,7 +101,7 @@ flowchart LR
     RT --> REL[GitHub Release]
 ```
 
-Releases follow [Semantic Versioning](https://semver.org). The pre-relaunch weather-codename scheme (Drizzle/Shower/Thunderstorm/Hurricane/Rainbow) is retired; see the CHANGELOG for historical mapping.
+Releases follow [Semantic Versioning](https://semver.org). Pre-relaunch weather codenames (Drizzle/Shower/Thunderstorm/Hurricane/Rainbow) remain documented in the CHANGELOG historical mapping; recent releases may add an optional descriptive name alongside the version.
 
 ## 5. Script Conventions
 
