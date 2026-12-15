@@ -1,7 +1,7 @@
 # Changelog
 
-![Version](https://img.shields.io/badge/version-2.0.4-blue)
-![Release Date](https://img.shields.io/badge/release-2026--09--17-green)
+![Version](https://img.shields.io/badge/version-2.0.5-blue)
+![Release Date](https://img.shields.io/badge/release-2026--12--15-green)
 ![Catalogued Scripts](https://img.shields.io/badge/catalogued%20scripts-381-orange)
 ![Scripts on Disk](https://img.shields.io/badge/scripts%20on%20disk-566-orange)
 ![License](https://img.shields.io/badge/license-Apache%202.0-red)
@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [🌂 About Our Release Names](#-about-our-release-names)
 - **Latest Release:**
+  - [v2.0.5 (2026-12-15) - Breeze - Dependency and Test Integrity](#205---2026-12-15---breeze---dependency-and-test-integrity)
   - [v2.0.4 (2026-09-17) - Squall - Gate Integrity](#204---2026-09-17---squall---gate-integrity)
   - [v2.0.3 (2026-09-17) - Gale - Destructive-Operation Safety](#203---2026-09-17---gale---destructive-operation-safety)
   - [v2.0.2 (2026-09-17) - Installation Path Correction](#202---2026-09-17---installation-path-correction)
@@ -65,6 +66,44 @@ Bug-Free Umbrella historically used **weather-themed codenames** for releases. A
 | ⛈️ | **Thunderstorm** | Major (1.x.x) | Significant expansions |
 | 🌪️ | **Hurricane** | Breaking | Major overhauls, breaking changes |
 | 🌈 | **Rainbow** | Quality | Polish, documentation, testing |
+
+---
+
+## [2.0.5] - 2026-12-15 - Breeze - Dependency and Test Integrity
+
+> Maintenance release: the calendar-dependent test that was failing every CI run is fixed,
+> the weekly link gate has no flaky hosts left, dependency automation is healthy again, and
+> the mcp-server toolchain and transitive dependencies are current.
+
+### Fixed
+
+- **`Get-OneDriveUsageReport` inactivity test had a date time-bomb.** The fixture hardcoded
+  2026-08-20 as an active site's last-activity date; after 18 Nov 2026 it crossed the
+  default 90-day threshold, so both fixtures counted as inactive (expected 1, got 2) and
+  every Pester run failed. Dates are now relative to the run: -10 days active, -200 days
+  stale. Full suite: 6877 passed, 0 failed, 11 skipped.
+- **Weekly Markdown Link Check failed on bot-blocked and flaky hosts.** `pcsupport.lenovo.com`
+  (403 to non-browser clients, like the existing `support.lenovo.com` exclusion) and
+  `csrc.nist.gov` (intermittent 503 to the GitHub runner, 200 on direct check) are now
+  excluded beside the other blocked hosts. The gate is green again.
+
+### Changed
+
+- **CI dependency automation repaired.** `stale.yml` now exempts the `dependencies` label so
+  Dependabot PRs are not auto-closed after 30 stale days (a green setup-node bump, #325, had
+  been closed this way); `actions/setup-node` is bumped from v4 to v7; and `dependabot.yml`
+  now tracks npm updates for `/mcp-server` weekly.
+- **mcp-server dependencies updated.** Runtime: `@modelcontextprotocol/sdk` 1.32.2,
+  `zod` 4.6.7, `hono` 4.13.18, `@hono/node-server` 2.1.8, `cross-spawn` 7.1.2, plus
+  `body-parser`, `fast-uri`, `ip-address`, `proxy-addr` and `qs` - all nine open Dependabot
+  alerts cleared. Dev toolchain: TypeScript 7.0.2, `@types/node` 26.6.12 and `tsx` 4.23.16;
+  `tsconfig.json` sets `"types": ["node"]`, which TypeScript 7 requires to expose Node globals.
+- **Contributor and workflow documentation corrected.** Pester is pinned to 5.7.1 in install/run
+  instructions (Pester 6 breaks 33 tests locally), the mandatory mirrored-test contract replaces
+  "optional" wording, and `.github/workflows/README.md` now describes the six gating validation
+  jobs, link-check exclusions, stale exemptions, optional PSGallery secret and 55-label catalog.
+- **Regression tests added** for the winget `-WhatIf` ShouldProcess gates and
+  `New-WingetSourceConfig` idempotency.
 
 ---
 
@@ -1996,6 +2035,9 @@ Comprehensive documentation suite:
 
 | Version | Date | Codename | Type | Major Changes |
 |---------|------|----------|------|---------------|
+| **2.0.5** | 2026-12-15 | Breeze | Patch | Calendar-safe OneDrive test, stable link gate, dependency automation and mcp-server toolchain updates |
+| **2.0.4** | 2026-09-17 | Squall | Patch | Gate integrity: honest link gate, advanced Azure/Intune cmdlet stubs, @odata.nextLink fix |
+| **2.0.3** | 2026-09-17 | Gale | Patch | Destructive-operation safety (-WhatIf gates, idempotent source config), inventory parity, label single source |
 | **2.0.2** | 2026-09-17 | — | Patch | Installation instructions corrected: the module is not published to PSGallery |
 | **2.0.1** | 2026-09-17 | — | Patch | Documentation corrected against the shipped workflow; compatibility matrix rewritten with derivable facts |
 | **2.0.0** | 2026-09-16 | — | Major | 16 new sub-categories across Azure/Entra/Defender/Purview/Intune/Windows Server; 38 logged defects fixed; CI freshness + parity gates wired; counting convention published; STANDARDS v2 |

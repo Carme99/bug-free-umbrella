@@ -1,6 +1,6 @@
 ﻿@{
     # --- Identity ---
-    ModuleVersion      = '2.0.4'
+    ModuleVersion      = '2.0.5'
     GUID               = '7cc494cc-4523-4630-a69e-12b77001c0f0'
     Author             = 'Carme99'
     CompanyName        = 'Carme99'
@@ -421,7 +421,7 @@
             LicenseUri                 = 'https://github.com/Carme99/bug-free-umbrella/blob/main/LICENSE'
             ProjectUri                 = 'https://github.com/Carme99/bug-free-umbrella'
             IconUri                    = ''
-            ReleaseNotes               = '2.0.4 - - 2026-09-17 - Squall - Gate Integrity > Two checks that were reporting success without checking anything are now real, and the > suite that could not fail is now able to. No runtime behaviour changes. ### Fixed - **`Invoke-ScriptAnalyzer` was not the problem - the link gate was.** The markdown link check ran with `continue-on-error: true`, so it reported success whatever lychee said. Making it honest surfaced 41 errors that had been hidden: 28 badge links with an **empty target** (`[...'
+            ReleaseNotes               = '2.0.5 - - 2026-12-15 - Breeze - Dependency and Test Integrity > Maintenance release: the calendar-dependent test that was failing every CI run is fixed, > the weekly link gate has no flaky hosts left, dependency automation is healthy again, and > the mcp-server toolchain and transitive dependencies are current. ### Fixed - **`Get-OneDriveUsageReport` inactivity test had a date time-bomb.** The fixture hardcoded 2026-08-20 as an active site''s last-activity date; after 18 Nov 2026 it crossed th...'
             RequireLicenseAcceptance   = $false
             ExternalModuleDependencies = @()
         }
