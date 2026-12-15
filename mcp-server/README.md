@@ -33,7 +33,7 @@ No copy-paste. No guessing paths.
 ```bash
 cd mcp-server
 npm install
-npm run build
+npm test        # clean build + 9 integration tests
 # smoke test — should print indexed count to stderr and wait for MCP messages
 node build/index.js
 ```
@@ -98,24 +98,28 @@ cat /tmp/mcp.log
 
 - **Startup:** scans `../scripts/**/*.ps1` (or `../scripts/.catalog/metadata.json` if present), parses `.SYNOPSIS` from the first 50 lines, builds an in-memory index.
 - **Search:** fuzzy scoring on name, synopsis, category, and directory.
-- **Read:** `get_script` / `get_script_help` resolve repo-relative paths safely (path-traversal guarded) and return content.
+- **Read:** `get_script` / `get_script_help` / `validate_script` accept only repo-relative `scripts/*.ps1` paths, check lexical and realpath containment, and return content/help/validation for a real file.
 - **Validate:** regex checks for `.SYNOPSIS`, `[CmdletBinding()]`, and `$ErrorActionPreference = 'Stop'`.
 
-All logging goes to **stderr** — stdout is reserved for the MCP JSON-RPC transport.
+`serverInfo.version` is read from `package.json`. All logging goes to **stderr** — stdout is reserved for the MCP JSON-RPC transport.
 
 ## Development
 
 ```bash
 npm run dev   # tsx watch — no build needed
-npm run build # tsc → build/
+npm run build # clean build/ + tsc → build/
+npm test      # build + node --test test/*.test.mjs
 ```
+
+The integration tests spawn `build/index.js` over stdio and cover initialize,
+tools, resources, prompts, search filters and path-traversal rejection.
 
 To add a new tool:
 
 1. Define a `zod` schema in `src/index.ts`.
 2. Implement a `handleX` function.
 3. Register the tool in the `ListTools` and `CallTool` handlers.
-4. Run `npm run build` and test via the inspector.
+4. Add coverage in `test/mcp.test.mjs`, run `npm test`, and verify in the inspector.
 
 Catalog refresh: restart the server (it re-scans on startup).
 
