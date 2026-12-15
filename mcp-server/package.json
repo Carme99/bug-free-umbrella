@@ -1,6 +1,6 @@
 {
   "name": "bug-free-umbrella-mcp",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "MCP server exposing the catalogued bug-free-umbrella PowerShell scripts as AI tools — search, preview, and validate from Claude Desktop",
   "type": "module",
   "author": "Carme99",

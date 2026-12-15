@@ -1,6 +1,6 @@
 ﻿@{
     # --- Identity ---
-    ModuleVersion      = '2.1.0'
+    ModuleVersion      = '2.2.0'
     GUID               = '7cc494cc-4523-4630-a69e-12b77001c0f0'
     Author             = 'Carme99'
     CompanyName        = 'Carme99'
@@ -421,7 +421,7 @@
             LicenseUri                 = 'https://github.com/Carme99/bug-free-umbrella/blob/main/LICENSE'
             ProjectUri                 = 'https://github.com/Carme99/bug-free-umbrella'
             IconUri                    = ''
-            ReleaseNotes               = '2.1.0 - - 2026-12-15 - Aurora - Automation and Supply Chain > Automation release: releases publish themselves on tag, pull requests get security and > path-label automation, Dependabot updates are grouped, and the validation pipeline no > longer analyzes the whole repository twice. ### Added - **Automated GitHub Releases.** On a `v*` tag push, `release-module.yml` now validates the tag-derived version against the latest `CHANGELOG.md` heading, extracts title and notes with `tools/Get-ReleaseN...'
+            ReleaseNotes               = '2.2.0 - - 2026-12-15 - Cascade - Release Safety and MCP Coverage > Release-safety and test-coverage pass: releases validate every version carrier, > reject unmerged or prerelease tags and have a non-publishing rehearsal path; > the MCP server gains integration tests and path hardening; documentation > counts and version claims are guarded by tests. ### Added - **Release readiness gate and rehearsal:** `tools/Test-ReleaseReadiness.ps1` validates the latest `CHANGELOG.md` heading, module manife...'
             RequireLicenseAcceptance   = $false
             ExternalModuleDependencies = @()
         }

@@ -1,6 +1,6 @@
 # Changelog
 
-![Version](https://img.shields.io/badge/version-2.1.0-blue)
+![Version](https://img.shields.io/badge/version-2.2.0-blue)
 ![Release Date](https://img.shields.io/badge/release-2026--12--15-green)
 ![Catalogued Scripts](https://img.shields.io/badge/catalogued%20scripts-381-orange)
 ![Scripts on Disk](https://img.shields.io/badge/scripts%20on%20disk-566-orange)
@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [🌂 About Our Release Names](#-about-our-release-names)
 - **Latest Release:**
+  - [v2.2.0 (2026-12-15) - Cascade - Release Safety and MCP Coverage](#220---2026-12-15---cascade---release-safety-and-mcp-coverage)
   - [v2.1.0 (2026-12-15) - Aurora - Automation and Supply Chain](#210---2026-12-15---aurora---automation-and-supply-chain)
   - [v2.0.5 (2026-12-15) - Breeze - Dependency and Test Integrity](#205---2026-12-15---breeze---dependency-and-test-integrity)
   - [v2.0.4 (2026-09-17) - Squall - Gate Integrity](#204---2026-09-17---squall---gate-integrity)
@@ -67,6 +68,63 @@ Bug-Free Umbrella historically used **weather-themed codenames** for releases. T
 | ⛈️ | **Thunderstorm** | Major (1.x.x) | Significant expansions |
 | 🌪️ | **Hurricane** | Breaking | Major overhauls, breaking changes |
 | 🌈 | **Rainbow** | Quality | Polish, documentation, testing |
+
+---
+
+## [2.2.0] - 2026-12-15 - Cascade - Release Safety and MCP Coverage
+
+> Release-safety and test-coverage pass: releases validate every version carrier,
+> reject unmerged or prerelease tags and have a non-publishing rehearsal path;
+> the MCP server gains integration tests and path hardening; documentation
+> counts and version claims are guarded by tests.
+
+### Added
+
+- **Release readiness gate and rehearsal:** `tools/Test-ReleaseReadiness.ps1`
+  validates the latest `CHANGELOG.md` heading, module manifest and
+  `mcp-server/package.json` version parity, release-notes extraction, and optional
+  final-tag match. `release-module.yml` rejects prerelease/non-semver tags,
+  verifies the tag commit is contained in `main` through the GitHub compare API,
+  pins PSScriptAnalyzer 1.25.0, and lets `workflow_dispatch` rehearse version
+  resolution, readiness, notes extraction, build and zip packaging without
+  publishing to PSGallery or creating a GitHub Release.
+- **MCP server integration tests:** 9 `node:test` tests spawn the built server
+  over stdio and cover initialize/version, all 5 tools, catalog inventory, search
+  filters, script read/help/validate, path-traversal rejection, resources,
+  prompts and unknown-tool errors. CI runs `npm test` on Node 24.
+- **MCP script-path hardening:** script tools accept only repo-relative
+  `scripts/*.ps1` paths with lexical and realpath containment checks;
+  `serverInfo.version` is read from `package.json`; the build cleans stale
+  `build/` output first.
+- **Documentation facts guard:** `Tests/CI/DocumentationFacts.Tests.ps1` derives
+  script counts, domain totals, documentation page and recipe counts from the
+  tree and asserts README, docs, CHANGELOG, manifest and MCP package parity.
+- **`docs/RELEASING.md`:** release checklist, version-carrier table, tag and
+  verification steps, release safety rules, and an assessment of
+  `release-please` (kept tag-driven workflow; reasons documented).
+- **MCP documentation refresh:** matches the real single-file layout, documents
+  the test suite, path rules and Node 24 CI.
+
+### Changed
+
+- **Documentation counts corrected:** README and docs domain counts now match
+  the filesystem (566 scripts on disk, 381 catalogued; endpoints 428,
+  infrastructure 45, collaboration 26, security 21, cloud 29, automation 6,
+  data 6, utilities 5); recipe count corrected to 65; capability counts updated
+  (Intune 27, proactive 51 pairs / 103 scripts, winget 35 apps, server
+  management 35).
+- **Release naming policy corrected:** CHANGELOG and ARCHITECTURE now describe
+  the optional descriptive release names used from v2.0.4 onward instead of
+  claiming codenames were retired; CHANGELOG `Last Updated` refreshed.
+- **Dependabot cleanup:** removed the no-op NuGet ecosystem entry; only
+  GitHub Actions and `mcp-server` npm updates remain.
+
+### Tests
+
+- Release readiness fixture tests (`Tests/CI/ReleaseReadiness.Tests.ps1`),
+  documentation facts tests (`Tests/CI/DocumentationFacts.Tests.ps1`), MCP
+  integration tests (`mcp-server/test/mcp.test.mjs`) and expanded automation
+  contract tests for the release workflow, MCP test step and Dependabot config.
 
 ---
 
@@ -2077,6 +2135,7 @@ Comprehensive documentation suite:
 
 | Version | Date | Codename | Type | Major Changes |
 |---------|------|----------|------|---------------|
+| **2.2.0** | 2026-12-15 | Cascade | Minor | Release readiness gate and tag rehearsal, tag ancestry/prerelease guards, MCP tests and path hardening, docs facts guard, releasing guide |
 | **2.1.0** | 2026-12-15 | Aurora | Minor | Automated GitHub Releases, CodeQL, dependency review, PR path labeler, grouped Dependabot updates, faster validation |
 | **2.0.5** | 2026-12-15 | Breeze | Patch | Calendar-safe OneDrive test, stable link gate, dependency automation and mcp-server toolchain updates |
 | **2.0.4** | 2026-09-17 | Squall | Patch | Gate integrity: honest link gate, advanced Azure/Intune cmdlet stubs, @odata.nextLink fix |
