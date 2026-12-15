@@ -69,8 +69,27 @@ Describe 'Repository automation contracts' {
             $wf | Should -Match 'RELEASE_ZIP'
         }
 
-        It 'ships the release-notes helper' {
+        It 'validates tag/version readiness and main ancestry before releasing' {
+            $wf = Read-RepoText '.github/workflows/release-module.yml'
+            $wf | Should -Match 'Test-ReleaseReadiness\.ps1'
+            $wf | Should -Match ([regex]::Escape("if (`$tag -notmatch '^v([0-9]+\.[0-9]+\.[0-9]+)$')"))
+            $wf | Should -Match 'Verify tag commit is on main'
+            $wf | Should -Match 'compare/\$env:TAG_SHA\.\.\.main'
+            $wf | Should -Match "'ahead', 'identical'"
+            $wf | Should -Match 'RequiredVersion 1\.25\.0'
+        }
+
+        It 'keeps manual dispatch as a build and packaging rehearsal only' {
+            $wf = Read-RepoText '.github/workflows/release-module.yml'
+            $wf | Should -Match "if: startsWith\(github\.ref, 'refs/tags/'\)"
+            $wf | Should -Match 'Publish to PSGallery'
+            $wf | Should -Match 'Create or update GitHub Release'
+            $wf | Should -Not -Match '\(prerelease/build suffixes trimmed'
+        }
+
+        It 'ships the release-notes and readiness helpers' {
             Test-Path -LiteralPath (Join-Path $repoRoot 'tools/Get-ReleaseNotes.ps1') | Should -BeTrue
+            Test-Path -LiteralPath (Join-Path $repoRoot 'tools/Test-ReleaseReadiness.ps1') | Should -BeTrue
         }
     }
 

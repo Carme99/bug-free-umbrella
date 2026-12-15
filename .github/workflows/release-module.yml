@@ -1,9 +1,11 @@
 name: Release Module
 
-# Builds BugFreeUmbrella on v* tag pushes, validates the tag against CHANGELOG.md,
-# publishes to PSGallery when PSGALLERY_API_KEY is present, and creates or updates
-# the GitHub Release with changelog notes and a module zip asset.
-# workflow_dispatch builds and validates only — it never publishes or creates a release.
+# Builds BugFreeUmbrella on final vX.Y.Z tag pushes, validates tag/version parity
+# across CHANGELOG, module manifest and MCP package, publishes to PSGallery when
+# PSGALLERY_API_KEY is present, and creates or updates the GitHub Release with notes
+# and a module zip asset. workflow_dispatch rehearses the same version resolution,
+# readiness validation, notes extraction, build and packaging without publishing or
+# creating a release.
 on:
   push:
     tags:
@@ -35,28 +37,59 @@ jobs:
           # Keep PSGallery Untrusted; install only the required module for the current user.
           # tools/Build-Module.ps1 runs a PSSA Error gate on the generated psm1/psd1 and
           # silently skips it when the module is absent — install it so the gate is real.
-          Install-Module -Name PSScriptAnalyzer -Force -SkipPublisherCheck -Scope CurrentUser
+          Install-Module -Name PSScriptAnalyzer -RequiredVersion 1.25.0 -Force -SkipPublisherCheck -Scope CurrentUser
+          Import-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Force
 
-      - name: Derive module version from tag
+      - name: Resolve release version (tag or CHANGELOG)
         shell: pwsh
         env:
           GIT_REF_NAME: ${{ github.ref_name }}
         run: |
-          # v1.0.0 -> 1.0.0 (prerelease/build suffixes trimmed; ModuleVersion must be plain semver).
-          # Refs without a vX.Y.Z prefix (e.g. workflow_dispatch branches) leave MODULE_VERSION
-          # unset so tools/Build-Module.ps1 falls back to its CHANGELOG-derived default.
+          $isTag = $env:GITHUB_REF -like 'refs/tags/*'
           $tag = $env:GIT_REF_NAME
-          if ($tag -match '^v([0-9]+\.[0-9]+\.[0-9]+)') {
+          if ($isTag) {
+            if ($tag -notmatch '^v([0-9]+\.[0-9]+\.[0-9]+)$') {
+              throw "Tag '$tag' is not a final vX.Y.Z release tag. Pre-release tags are not published by this workflow."
+            }
             $version = $Matches[1]
             Write-Host "Module version derived from tag '$tag': $version" -ForegroundColor Cyan
-            "MODULE_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append
           }
           else {
-            Write-Host "Ref '$tag' carries no vX.Y.Z semver — using CHANGELOG-derived default version." -ForegroundColor Yellow
+            $changelogRaw = (Get-Content -LiteralPath ./CHANGELOG.md -Raw) -replace "`r`n", "`n"
+            $match = [regex]::Match($changelogRaw, '(?m)^##\s*\[([0-9]+\.[0-9]+\.[0-9]+)\]')
+            if (-not $match.Success) { throw 'No release heading found in CHANGELOG.md.' }
+            $version = $match.Groups[1].Value
+            Write-Host "Manual dispatch: rehearsing release $version from the latest CHANGELOG heading." -ForegroundColor Cyan
           }
+          "MODULE_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Validate release readiness
+        shell: pwsh
+        env:
+          GIT_REF_NAME: ${{ github.ref_name }}
+        run: |
+          $readinessArgs = @{ Version = $env:MODULE_VERSION }
+          if ($env:GITHUB_REF -like 'refs/tags/*') { $readinessArgs.Tag = $env:GIT_REF_NAME }
+          & ./tools/Test-ReleaseReadiness.ps1 @readinessArgs
+
+      - name: Verify tag commit is on main
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_SHA: ${{ github.sha }}
+        run: |
+          $repo = $env:GITHUB_REPOSITORY
+          $status = gh api "repos/$repo/compare/$env:TAG_SHA...main" --jq .status
+          if ($LASTEXITCODE -ne 0) { throw "Could not compare tag commit $env:TAG_SHA with main." }
+          # base is the tag commit and head is main: 'ahead' means main contains the tag
+          # commit, 'identical' means it is main's tip; 'behind'/'diverged' mean unmerged.
+          if ($status -notin @('ahead', 'identical')) {
+            throw "Tag commit $env:TAG_SHA is not contained in main (compare status: $status)."
+          }
+          Write-Host "[+] Tag commit $env:TAG_SHA is contained in main (status: $status)." -ForegroundColor Green
 
       - name: Extract release notes from CHANGELOG
-        if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         env:
           GIT_REF_NAME: ${{ github.ref_name }}
@@ -88,7 +121,6 @@ jobs:
           Write-Host "[+] Manifest valid: $($manifest.Name) $($manifest.Version) ($exported exported functions)" -ForegroundColor Green
 
       - name: Package module for release
-        if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         run: |
           $zip = "BugFreeUmbrella-$($env:MODULE_VERSION).zip"
@@ -114,7 +146,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         shell: pwsh
         run: |
-          Write-Host "Manual dispatch: build + validation only. PSGallery publish runs on v* tag pushes."
+          Write-Host "Manual dispatch: build, validation and packaging rehearsal only. PSGallery publish and GitHub Release creation run on final vX.Y.Z tag pushes."
 
       - name: Create or update GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -146,5 +178,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: bugfreeumbrella-module
-          path: src/BugFreeUmbrella
+          path: |
+            src/BugFreeUmbrella
+            BugFreeUmbrella-*.zip
           if-no-files-found: warn
