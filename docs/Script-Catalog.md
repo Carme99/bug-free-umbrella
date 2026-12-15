@@ -438,7 +438,7 @@ Organized by category:
 | **Proactive Remediations** | 51 pairs (102 scripts) |
 | **Winget-Managed Applications** | 35 |
 | **Documentation Files** | 38 |
-| **Latest Release** | [v2.0.5 "Breeze" - Dependency and Test Integrity](../CHANGELOG.md) |
+| **Latest Release** | [v2.1.0 "Aurora" - Automation and Supply Chain](../CHANGELOG.md) |
 
 ---
 
