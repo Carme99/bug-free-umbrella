@@ -95,6 +95,9 @@ try {
     $created = 0
     $updated = 0
     $unchanged = 0
+    $wouldCreate = 0
+    $wouldUpdate = 0
+    $errors = 0
 
     foreach ($entry in $labelDefinitions.GetEnumerator() | Sort-Object Name) {
         $name = $entry.Key
@@ -105,19 +108,20 @@ try {
             # Missing — create
             if ($DryRun) {
                 Write-Host "[!] Would create: $name ($($desired.Color)) - $($desired.Description)" -ForegroundColor Yellow
-            } else {
-                if ($PSCmdlet.ShouldProcess($name, 'Create label')) {
-                    $descArg = $desired.Description.Replace('"', '\"')
-                    # Use gh label create
-                    $createOut = gh label create $name --repo $Repo --color $desired.Color --description "$descArg" 2>&1
-                    if ($LASTEXITCODE -ne 0) {
-                        Write-Host "[-] Failed to create ${name}: $createOut" -ForegroundColor Red
-                    } else {
-                        Write-Host "[+] Created: $name ($($desired.Color))" -ForegroundColor Green
-                    }
+                $wouldCreate++
+            } elseif ($PSCmdlet.ShouldProcess($name, 'Create label')) {
+                $descArg = $desired.Description.Replace('"', '\"')
+                $createOut = gh label create $name --repo $Repo --color $desired.Color --description "$descArg" 2>&1
+                if ($LASTEXITCODE -ne 0) {
+                    Write-Host "[-] Failed to create ${name}: $createOut" -ForegroundColor Red
+                    $errors++
+                } else {
+                    Write-Host "[+] Created: $name ($($desired.Color))" -ForegroundColor Green
+                    $created++
                 }
+            } else {
+                $wouldCreate++
             }
-            $created++
         } else {
             $colorMatch = $live.color -and $live.color.ToLower() -eq $desired.Color.ToLower()
             $descMatch = ($live.description -eq $desired.Description)
@@ -127,26 +131,34 @@ try {
             } else {
                 if ($DryRun) {
                     Write-Host "[!] Would update: $name (color: $($live.color) -> $($desired.Color), desc: '$($live.description)' -> '$($desired.Description)')" -ForegroundColor Yellow
-                } else {
-                    if ($PSCmdlet.ShouldProcess($name, 'Update label')) {
-                        $descArg = $desired.Description.Replace('"', '\"')
-                        $editOut = gh label edit $name --repo $Repo --color $desired.Color --description "$descArg" 2>&1
-                        if ($LASTEXITCODE -ne 0) {
-                            Write-Host "[-] Failed to update ${name}: $editOut" -ForegroundColor Red
-                        } else {
-                            Write-Host "[+] Updated: $name ($($desired.Color))" -ForegroundColor Green
-                        }
+                    $wouldUpdate++
+                } elseif ($PSCmdlet.ShouldProcess($name, 'Update label')) {
+                    $descArg = $desired.Description.Replace('"', '\"')
+                    $editOut = gh label edit $name --repo $Repo --color $desired.Color --description "$descArg" 2>&1
+                    if ($LASTEXITCODE -ne 0) {
+                        Write-Host "[-] Failed to update ${name}: $editOut" -ForegroundColor Red
+                        $errors++
+                    } else {
+                        Write-Host "[+] Updated: $name ($($desired.Color))" -ForegroundColor Green
+                        $updated++
                     }
+                } else {
+                    $wouldUpdate++
                 }
-                $updated++
             }
         }
     }
 
     Write-Host "" -ForegroundColor Gray
-    Write-Host "[+] Sync complete: $created created, $updated updated, $unchanged unchanged (total $($labelDefinitions.Count))" -ForegroundColor Green
-    if ($DryRun) {
-        Write-Host "[!] DryRun — no changes were written" -ForegroundColor Yellow
+    if ($errors -gt 0) {
+        Write-Host "[-] Sync finished with $errors error(s): $created created, $updated updated, $unchanged unchanged (total $($labelDefinitions.Count))" -ForegroundColor Red
+        exit 1
+    }
+    if ($DryRun -or $WhatIfPreference) {
+        Write-Host "[*] Sync plan: $wouldCreate to create, $wouldUpdate to update, $unchanged unchanged (total $($labelDefinitions.Count))" -ForegroundColor Cyan
+        Write-Host "[!] No changes were written" -ForegroundColor Yellow
+    } else {
+        Write-Host "[+] Sync complete: $created created, $updated updated, $unchanged unchanged (total $($labelDefinitions.Count))" -ForegroundColor Green
     }
     exit 0
 }
