@@ -108,7 +108,7 @@ Read this before production use:
 | Catalog subcategories | 22 |
 | Proactive remediation pairs | 51 (102 scripts) |
 | Winget-managed applications | 35 |
-| Documentation pages | 38 |
+| Documentation pages | 39 |
 
 ## AI Integration: MCP Server
 

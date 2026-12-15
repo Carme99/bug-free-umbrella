@@ -69,6 +69,7 @@ flowchart LR
 - [Best-Practices-Checklist.md](Best-Practices-Checklist.md) — development, security, compliance
 - [Custom-Development-Guide.md](Custom-Development-Guide.md) — writing your own scripts for this repository
 - [MCP-Server.md](MCP-Server.md) — MCP server: AI tool integration for the script catalog
+- [RELEASING.md](RELEASING.md) — release checklist, tag-driven automation and release-please evaluation
 
 ## When Things Break
 
