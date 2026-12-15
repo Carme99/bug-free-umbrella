@@ -1,7 +1,9 @@
 name: Release Module
 
-# Publishes BugFreeUmbrella to PSGallery on v* tag pushes.
-# workflow_dispatch builds and validates only — it never publishes.
+# Builds BugFreeUmbrella on v* tag pushes, validates the tag against CHANGELOG.md,
+# publishes to PSGallery when PSGALLERY_API_KEY is present, and creates or updates
+# the GitHub Release with changelog notes and a module zip asset.
+# workflow_dispatch builds and validates only — it never publishes or creates a release.
 on:
   push:
     tags:
@@ -9,12 +11,13 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   publish:
     name: Build and Publish Module
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     # The secrets context is not readable inside step-level if: expressions,
     # so the API key is surfaced as a job-level env var: steps gate on
@@ -52,6 +55,19 @@ jobs:
             Write-Host "Ref '$tag' carries no vX.Y.Z semver — using CHANGELOG-derived default version." -ForegroundColor Yellow
           }
 
+      - name: Extract release notes from CHANGELOG
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GIT_REF_NAME: ${{ github.ref_name }}
+        run: |
+          # The tag-derived version must be the latest CHANGELOG heading. Fail before
+          # building or publishing a release whose notes and metadata disagree.
+          if (-not $env:MODULE_VERSION) { throw 'MODULE_VERSION is not set.' }
+          $title = & ./tools/Get-ReleaseNotes.ps1 -Version $env:MODULE_VERSION -OutputPath release-notes.md
+          "RELEASE_TITLE=$title" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Write-Host "[+] Release notes extracted for: $title" -ForegroundColor Green
+
       - name: Build module (generate fresh from catalog)
         shell: pwsh
         run: |
@@ -66,7 +82,19 @@ jobs:
         run: |
           $manifest = Test-ModuleManifest -Path ./src/BugFreeUmbrella/BugFreeUmbrella.psd1 -ErrorAction Stop
           $exported = @($manifest.ExportedFunctions.Values).Count
+          if ($env:MODULE_VERSION -and $manifest.Version.ToString() -ne $env:MODULE_VERSION) {
+            throw "Manifest version $($manifest.Version) does not match tag-derived version $($env:MODULE_VERSION)."
+          }
           Write-Host "[+] Manifest valid: $($manifest.Name) $($manifest.Version) ($exported exported functions)" -ForegroundColor Green
+
+      - name: Package module for release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $zip = "BugFreeUmbrella-$($env:MODULE_VERSION).zip"
+          Compress-Archive -Path ./src/BugFreeUmbrella -DestinationPath $zip -Force
+          "RELEASE_ZIP=$zip" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Write-Host "[+] Packaged $zip ($((Get-Item -LiteralPath $zip).Length) bytes)" -ForegroundColor Green
 
       - name: Publish to PSGallery
         # Real publish ONLY on v* tag pushes with the API key present; manual dispatch never publishes.
@@ -87,6 +115,31 @@ jobs:
         shell: pwsh
         run: |
           Write-Host "Manual dispatch: build + validation only. PSGallery publish runs on v* tag pushes."
+
+      - name: Create or update GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GIT_REF_NAME: ${{ github.ref_name }}
+        run: |
+          $repo = $env:GITHUB_REPOSITORY
+          $tag = $env:GIT_REF_NAME
+          $jq = '.[] | select(.tagName == "' + $tag + '") | .tagName'
+          $existing = gh release list --repo $repo --limit 100 --json tagName --jq $jq
+          if ($LASTEXITCODE -ne 0) { throw "gh release list failed for $repo" }
+          if ($existing -eq $tag) {
+            gh release edit $tag --repo $repo --title $env:RELEASE_TITLE --notes-file release-notes.md
+            if ($LASTEXITCODE -ne 0) { throw "gh release edit failed for $tag" }
+            gh release upload $tag $env:RELEASE_ZIP --repo $repo --clobber
+            if ($LASTEXITCODE -ne 0) { throw "gh release upload failed for $tag" }
+            Write-Host "[+] Updated GitHub Release $tag" -ForegroundColor Green
+          }
+          else {
+            gh release create $tag --repo $repo --title $env:RELEASE_TITLE --notes-file release-notes.md --verify-tag $env:RELEASE_ZIP
+            if ($LASTEXITCODE -ne 0) { throw "gh release create failed for $tag" }
+            Write-Host "[+] Created GitHub Release $tag with $($env:RELEASE_ZIP)" -ForegroundColor Green
+          }
 
       - name: Upload module artifact
         if: always()

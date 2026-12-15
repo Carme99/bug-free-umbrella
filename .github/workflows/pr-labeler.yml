@@ -1,0 +1,29 @@
+name: Pull Request Labeler
+
+# Applies labels to pull requests from changed paths using .github/labeler.yml.
+# pull_request_target is required so fork PRs can be labelled with the base-repo token;
+# the action reads changed paths via the API and never checks out or executes PR code.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: pr-labeler-${{ github.event.number }}
+  cancel-in-progress: true
+
+jobs:
+  label:
+    name: Label by Changed Paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Apply path-based labels
+        uses: actions/labeler@v7
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          sync-labels: true

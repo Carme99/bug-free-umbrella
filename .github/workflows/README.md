@@ -73,7 +73,7 @@ as stale/dependencies that other workflows or maintainers set by hand).
 - Manual trigger via workflow_dispatch
 
 **Jobs (the Validation Summary job fails the workflow if any gating job fails):**
-- **PSScriptAnalyzer** — analyzes `.ps1` files under `scripts/` with the curated `.vscode/PSScriptAnalyzerSettings.psd1` settings, re-checks the policy rules, and enforces `.SYNOPSIS` help in every script. Fails on any Error-severity finding.
+- **PSScriptAnalyzer** — runs one full-repository analysis of `scripts/` with the curated `.vscode/PSScriptAnalyzerSettings.psd1` settings and enforces `.SYNOPSIS` help in every script. Fails on any Error-severity finding (a partial scan also fails closed).
 - **PowerShell Syntax Validation** — parses every `scripts/**/*.ps1` and fails on parse errors.
 - **Pester Tests** — installs Pester 5.7.1, runs the suite from `Tests/Pester.Config.psd1` (fails on any failed test), enforces one mirrored `Tests/**.Tests.ps1` per script, runs the module import/export-surface smoke check, and uploads `pester-results` (`Tests/TestResults.xml` and `Tests/CodeCoverage.xml`).
 - **Generated Artifact Freshness** — runs `Build-Catalog.ps1 -Validate`, `Build-Docs.ps1 -Validate`, `Test-Standards.ps1` and `Build-Module.ps1 -Validate`; fails if committed catalog, docs, standards contract or generated module are stale.
@@ -83,6 +83,7 @@ as stale/dependencies that other workflows or maintainers set by hand).
 **Configuration:**
 - Uses curated PSScriptAnalyzer settings (`.vscode/PSScriptAnalyzerSettings.psd1`) shared with local development
 - Gates on Error-severity findings; warnings are reported but do not block
+- Workflow-level `concurrency` cancels superseded pull-request runs; each job has a `timeout-minutes` guard
 
 **Note:** This workflow is gating and includes the full Pester suite, per-script test mirror, artifact freshness, standards contract, module smoke check and MCP server build.
 
@@ -114,14 +115,73 @@ as stale/dependencies that other workflows or maintainers set by hand).
 - Manual dispatch (`workflow_dispatch`)
 
 **What it does:**
-- Builds the module from `src/BugFreeUmbrella/` (type check + `Test-ModuleManifest` gate)
+- Validates that the tag-derived version is the latest CHANGELOG release heading and extracts the release title and notes via `tools/Get-ReleaseNotes.ps1`
+- Builds the module from `src/BugFreeUmbrella/` (type check + `Test-ModuleManifest` gate with version parity against the tag)
+- Packages `BugFreeUmbrella-<version>.zip` for the release asset
 - Publishes to PSGallery **only** when the tag starts with `v` AND `PSGALLERY_API_KEY` is configured; otherwise the publish step is skipped with an explicit notice (the key never appears inline in step scripts)
-- Manual `workflow_dispatch` builds and validates only — it never publishes
+- Creates or updates the GitHub Release on `v*` tags with the CHANGELOG notes and module zip asset (via `gh release create/edit/upload`)
+- Manual `workflow_dispatch` builds and validates only — it never publishes or creates a release
 - Uploads the built module directory as the `bugfreeumbrella-module` artifact
 
 **Configuration:**
-- Requires `PSGALLERY_API_KEY` secret for actual publishing
-- `contents: read` permission only
+- Requires `PSGALLERY_API_KEY` secret for actual PSGallery publishing (optional)
+- `contents: write` permission for GitHub Release creation and asset upload
+
+---
+
+### 6. **Pull Request Labeler** (`pr-labeler.yml`)
+
+**Purpose:** Applies path-based labels to pull requests from `.github/labeler.yml`
+
+**Triggers:**
+- Pull request opened, synchronised or reopened (`pull_request_target`, so fork PRs can be labelled without executing PR code)
+
+**What it does:**
+- Uses `actions/labeler@v7` to label documentation, testing, devops, mcp-server and security changes
+- `sync-labels: true` removes labels from the managed set when they no longer match
+- Every label in `.github/labeler.yml` exists in `.github/labels.json` (guarded by `Tests/CI/Automation.Tests.ps1`)
+
+---
+
+### 7. **CodeQL** (`codeql.yml`)
+
+**Purpose:** Static application security testing for the JavaScript/TypeScript MCP server
+
+**Triggers:**
+- Push to `main` or pull request touching `mcp-server/**` or the workflow itself
+- Weekly schedule (Mondays 06:00 UTC)
+- Manual dispatch
+
+**What it does:**
+- Runs `github/codeql-action` (`init@v4` + `analyze@v4`) for `javascript-typescript` with `build-mode: none`
+- Uploads findings to GitHub code scanning; needs `security-events: write`
+- PowerShell scripts remain covered by PSScriptAnalyzer in `validate-powershell.yml`
+
+---
+
+### 8. **Dependency Review** (`dependency-review.yml`)
+
+**Purpose:** Blocks pull requests that introduce high-severity vulnerable dependencies
+
+**Triggers:**
+- Pull requests targeting `main`
+
+**What it does:**
+- Runs `actions/dependency-review-action@v5` with `fail-on-severity: high`
+- Posts a PR summary comment only on failure (`pull-requests: write`), showing patched versions
+- Complements Dependabot alerts by gating the PR before merge
+
+---
+
+### 9. **Dependabot** (`.github/dependabot.yml`)
+
+**Purpose:** Weekly dependency update PRs for GitHub Actions and the MCP server
+
+**Configuration:**
+- `github-actions` (root) and `npm` (`/mcp-server`), weekly, commit prefix `chore(deps)`, limit 5 open PRs each
+- Minor and patch updates are grouped into one PR per ecosystem; major updates remain individual for review
+- PRs carry the `dependencies` label, which `stale.yml` exempts from auto-closure
+- No auto-merge: every dependency PR is reviewed and merged manually
 
 ---
 
@@ -140,7 +200,7 @@ The issue-labeler workflow requires labels to exist. Create them using:
 pwsh .github/scripts/create-labels.ps1
 ```
 
-This creates all 55 labels from `.github/labels.json` with descriptions and color codes; the auto-labeler applies 36 of them.
+This creates all 56 labels from `.github/labels.json` with descriptions and color codes; the auto-labeler applies 36 of them.
 
 ### Manual Triggers
 
