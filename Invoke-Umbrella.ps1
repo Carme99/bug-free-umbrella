@@ -196,8 +196,9 @@ try {
             if ($doms.Count -eq 0) { $doms = @('automation', 'cloud', 'collaboration', 'data', 'endpoints', 'infrastructure', 'security', 'utilities') }
             $pref = if ($null -ne $word) { $word.ToLowerInvariant() } else { '' }
             $doms | Where-Object { $_.ToLowerInvariant().Contains($pref) } | ForEach-Object {
-                $cnt = @($cat.scripts | Where-Object { $_.category -like "$_/*" -or $_.category -eq $_ }).Count
-                [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', "$_ - $cnt scripts")
+                $domain = $_
+                $cnt = @($cat.scripts | Where-Object { $_.category -like "$domain/*" -or $_.category -eq $domain }).Count
+                [System.Management.Automation.CompletionResult]::new($domain, $domain, 'ParameterValue', "$domain - $cnt scripts")
             }
         } catch { Write-Verbose "cat completer: $($_.Exception.Message)" }
     }
@@ -323,7 +324,7 @@ if ($Invoke) {
     $tgt = @($filtered)[0]; $fp = Join-Path $repoRoot ("scripts/" + $tgt.path); if (-not (Test-Path -LiteralPath $fp)) { $fp = Join-Path $repoRoot $tgt.path }
     if (-not (Test-Path -LiteralPath $fp)) { Write-Host "[-] Script file not found: $fp" -ForegroundColor Red; exit 1 }
     $hasIBS = Get-Command Invoke-BUScript -ErrorAction SilentlyContinue
-    $isW = [bool]$WhatIfPreference -or $PSBoundParameters.ContainsKey('WhatIf')
+    $isW = [bool]$WhatIfPreference
     if ($hasIBS) {
         try {
             if ($isW) { Invoke-BUScript -Path $fp -WhatIf -PassThru } else { Invoke-BUScript -Path $fp -PassThru }
@@ -397,7 +398,7 @@ if ($Interactive) {
             if (Test-Path -LiteralPath $fullPath) {
                 $hasIBS2 = Get-Command Invoke-BUScript -ErrorAction SilentlyContinue
                 if ($hasIBS2) { try { Invoke-BUScript -Path $fullPath -WhatIf } catch { Write-Host "[-] Invoke failed: $($_.Exception.Message)" -ForegroundColor Red } }
-                else { $sup2 = Test-TargetSupportsShouldProcess -ResolvedPath $fullPath; if ($sup2) { Write-Host ("[*] Invoking: {0} -WhatIf" -f $fullPath) -ForegroundColor Cyan; try { & $fullPath -WhatIf 2>&1 | Write-Host -ForegroundColor White } catch { Write-Host "[-] Invoke failed: $($_.Exception.Message)" -ForegroundColor Red } } else { Write-Host ("[*] Invoking: {0}" -f $fullPath) -ForegroundColor Cyan; try { & $fullPath 2>&1 | Write-Host -ForegroundColor White } catch { Write-Host "[-] Invoke failed: $($_.Exception.Message)" -ForegroundColor Red } } }
+                else { $sup2 = Test-TargetSupportsShouldProcess -ResolvedPath $fullPath; if ($sup2) { Write-Host ("[*] Invoking: {0} -WhatIf" -f $fullPath) -ForegroundColor Cyan; try { & $fullPath -WhatIf 2>&1 | Write-Host -ForegroundColor White } catch { Write-Host "[-] Invoke failed: $($_.Exception.Message)" -ForegroundColor Red } } else { [void]$PSCmdlet.ShouldProcess($fullPath, 'Invoke script'); Write-Warning "Target script does not support -WhatIf; showing ShouldProcess message instead." } }
             } else { Write-Host "[-] Script file not found: $fullPath" -ForegroundColor Red }
         } else { Write-Host '[*] Skipped invoke.' -ForegroundColor DarkGray }
     }
