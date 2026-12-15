@@ -50,7 +50,7 @@ as stale/dependencies that other workflows or maintainers set by hand).
 - Marks PRs inactive for 30+ days as "stale" (7-day warning)
 - Closes stale issues/PRs after 7 days if no activity
 - Removes stale label if activity resumes
-- Exempts important labels: pinned, security, help-wanted, good-first-issue
+- Exempts important labels from closure (see Exemptions)
 
 **Configuration:**
 - `operations-per-run: 100` - Processes up to 100 items per run
@@ -59,33 +59,32 @@ as stale/dependencies that other workflows or maintainers set by hand).
 
 **Exemptions:**
 - Issues with labels: `pinned`, `security`, `help-wanted`, `good-first-issue`
-- PRs with labels: `pinned`, `security`, `work-in-progress`
+- PRs with labels: `pinned`, `security`, `work-in-progress`, `dependencies` (keeps Dependabot PRs open)
 
 ---
 
 ### 3. **PowerShell Script Validator** (`validate-powershell.yml`)
 
-**Purpose:** Validates PowerShell scripts for syntax and best practices
+**Purpose:** Gating validation for the script collection, generated artifacts, module and MCP server
 
 **Triggers:**
-- Push to main or develop, or run the workflow manually
+- Push to main or develop
 - Pull requests targeting main or develop
 - Manual trigger via workflow_dispatch
 
-**What it does:**
-- Runs PSScriptAnalyzer on all `.ps1` files under `scripts/` using the curated `.vscode/PSScriptAnalyzerSettings.psd1` settings
-- Validates PowerShell syntax with PSParser
-- **Hard-fails** the pipeline on any Error-severity PSScriptAnalyzer finding
-- Uploads analysis results as artifacts
+**Jobs (the Validation Summary job fails the workflow if any gating job fails):**
+- **PSScriptAnalyzer** — analyzes `.ps1` files under `scripts/` with the curated `.vscode/PSScriptAnalyzerSettings.psd1` settings, re-checks the policy rules, and enforces `.SYNOPSIS` help in every script. Fails on any Error-severity finding.
+- **PowerShell Syntax Validation** — parses every `scripts/**/*.ps1` and fails on parse errors.
+- **Pester Tests** — installs Pester 5.7.1, runs the suite from `Tests/Pester.Config.psd1` (fails on any failed test), enforces one mirrored `Tests/**.Tests.ps1` per script, runs the module import/export-surface smoke check, and uploads `pester-results` (`Tests/TestResults.xml` and `Tests/CodeCoverage.xml`).
+- **Generated Artifact Freshness** — runs `Build-Catalog.ps1 -Validate`, `Build-Docs.ps1 -Validate`, `Test-Standards.ps1` and `Build-Module.ps1 -Validate`; fails if committed catalog, docs, standards contract or generated module are stale.
+- **MCP Server Build** — runs `npm ci` and `npm run build` in `mcp-server/`, verifies `build/index.js` exists, and checks the catalog and filesystem-fallback launch paths report the same 381-script inventory.
+- **Validation Summary** — aggregates the job results and fails the workflow if any gating job did not succeed.
 
 **Configuration:**
 - Uses curated PSScriptAnalyzer settings (`.vscode/PSScriptAnalyzerSettings.psd1`) shared with local development
-- Gates the pipeline on Error-severity findings; warnings are reported but do not block
-- Runs a PowerShell syntax check that also gates the pipeline
+- Gates on Error-severity findings; warnings are reported but do not block
 
-**Note:** This workflow is gating, not informational — it blocks PRs on Error-severity PSScriptAnalyzer findings and on PowerShell syntax errors. It does not run Pester tests.
-
----
+**Note:** This workflow is gating and includes the full Pester suite, per-script test mirror, artifact freshness, standards contract, module smoke check and MCP server build.
 
 ---
 
@@ -101,8 +100,8 @@ as stale/dependencies that other workflows or maintainers set by hand).
 - Manual dispatch
 
 **What it does:**
-- Runs `lychee` link checking over changed/whole markdown docs
-- Flags broken internal and external links as check failures
+- Runs `lychee` over all repository Markdown files (gating: any error fails the workflow)
+- Excludes mailto links, unstable self-repo patterns and hosts that return 403 to non-browser clients (documented in the workflow file)
 
 ---
 
@@ -115,8 +114,10 @@ as stale/dependencies that other workflows or maintainers set by hand).
 - Manual dispatch (`workflow_dispatch`)
 
 **What it does:**
-- Builds the module from `src/BugFreeUmbrella/`
+- Builds the module from `src/BugFreeUmbrella/` (type check + `Test-ModuleManifest` gate)
 - Publishes to PSGallery **only** when the tag starts with `v` AND `PSGALLERY_API_KEY` is configured; otherwise the publish step is skipped with an explicit notice (the key never appears inline in step scripts)
+- Manual `workflow_dispatch` builds and validates only — it never publishes
+- Uploads the built module directory as the `bugfreeumbrella-module` artifact
 
 **Configuration:**
 - Requires `PSGALLERY_API_KEY` secret for actual publishing
@@ -128,8 +129,8 @@ as stale/dependencies that other workflows or maintainers set by hand).
 
 ### Prerequisites
 
-All workflows require these secrets to be configured in repository settings:
-- `PSGALLERY_API_KEY` - For PSGallery publishing on `v*` tags (release-module.yml)
+Only the Release Module workflow uses a secret, and it is optional:
+- `PSGALLERY_API_KEY` - For PSGallery publishing on `v*` tags (release-module.yml). Without it, tag pushes still build and validate the module and report that publish was skipped.
 
 ### Creating Labels
 
@@ -139,7 +140,7 @@ The issue-labeler workflow requires labels to exist. Create them using:
 pwsh .github/scripts/create-labels.ps1
 ```
 
-This creates all 36 labels with descriptions and color codes.
+This creates all 55 labels from `.github/labels.json` with descriptions and color codes; the auto-labeler applies 36 of them.
 
 ### Manual Triggers
 
@@ -156,7 +157,7 @@ Workflows with `workflow_dispatch` can be triggered manually:
 ### View Workflow Runs
 - **Actions Tab** → Select workflow → View recent runs
 - Check logs for detailed execution information
-- Download artifacts (analysis results)
+- Download artifacts (Pester results or the built module)
 
 ### Common Issues
 
@@ -229,5 +230,5 @@ Edit `stale.yml`:
 
 ---
 
-**Last Updated:** 2026-09-16
+**Last Updated:** 2026-12-15
 **Maintained by:** @Carme99
