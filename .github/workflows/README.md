@@ -77,7 +77,7 @@ as stale/dependencies that other workflows or maintainers set by hand).
 - **PowerShell Syntax Validation** — parses every `scripts/**/*.ps1` and fails on parse errors.
 - **Pester Tests** — installs Pester 5.7.1, runs the suite from `Tests/Pester.Config.psd1` (fails on any failed test), enforces one mirrored `Tests/**.Tests.ps1` per script, runs the module import/export-surface smoke check, and uploads `pester-results` (`Tests/TestResults.xml` and `Tests/CodeCoverage.xml`).
 - **Generated Artifact Freshness** — runs `Build-Catalog.ps1 -Validate`, `Build-Docs.ps1 -Validate`, `Test-Standards.ps1` and `Build-Module.ps1 -Validate`; fails if committed catalog, docs, standards contract or generated module are stale.
-- **MCP Server Build** — runs `npm ci` and `npm run build` in `mcp-server/`, verifies `build/index.js` exists, and checks the catalog and filesystem-fallback launch paths report the same 381-script inventory.
+- **MCP Server Build** — runs `npm ci`, `npm run build` and `npm test` (9 Node integration tests) in `mcp-server/` on Node 24, verifies `build/index.js` exists, and checks the catalog and filesystem-fallback launch paths report the same 381-script inventory.
 - **Validation Summary** — aggregates the job results and fails the workflow if any gating job did not succeed.
 
 **Configuration:**

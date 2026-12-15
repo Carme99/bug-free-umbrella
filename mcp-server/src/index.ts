@@ -18,8 +18,12 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import * as fs from "node:fs";
+import { createRequire } from "node:module";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+const packageManifest = require("../package.json") as { version?: string };
 
 // ---------------------------------------------------------------------------
 // Logging — MUST go to stderr (stdout is MCP transport)
@@ -264,20 +268,37 @@ function handleSearchScripts(args: unknown) {
   return filtered.slice(0, limit);
 }
 
-function handleGetScript(args: unknown) {
-  const parsed = GetScriptSchema.parse(args);
+function resolveScriptFile(requestedPath: string): string {
+  if (typeof requestedPath !== "string" || requestedPath.trim() === "") {
+    throw new Error("Script path is required.");
+  }
+  const normalized = requestedPath.replace(/\\/g, "/");
+  if (!normalized.startsWith("scripts/") || !normalized.endsWith(".ps1")) {
+    throw new Error(
+      `Invalid script path: expected a repo-relative path under scripts/ ending in .ps1, got: ${requestedPath}`
+    );
+  }
   const repoRoot = path.resolve(scriptsRoot, "..");
-  const absPath = path.resolve(repoRoot, parsed.path);
-
-  // Security: ensure requested path is inside scripts directory
-  if (!absPath.startsWith(scriptsRoot + path.sep) && absPath !== scriptsRoot) {
-    throw new Error(`Path traversal detected: ${parsed.path}`);
+  const absPath = path.resolve(repoRoot, normalized);
+  if (!absPath.startsWith(scriptsRoot + path.sep)) {
+    throw new Error(`Path traversal detected: ${requestedPath}`);
   }
   if (!fs.existsSync(absPath)) {
-    throw new Error(`Script not found: ${parsed.path}`);
+    throw new Error(`Script not found: ${requestedPath}`);
   }
   const stat = fs.statSync(absPath);
-  if (!stat.isFile()) throw new Error(`Not a file: ${parsed.path}`);
+  if (!stat.isFile()) throw new Error(`Not a file: ${requestedPath}`);
+  const realRoot = fs.realpathSync(scriptsRoot);
+  const realPath = fs.realpathSync(absPath);
+  if (!realPath.startsWith(realRoot + path.sep)) {
+    throw new Error(`Path traversal detected: ${requestedPath}`);
+  }
+  return realPath;
+}
+
+function handleGetScript(args: unknown) {
+  const parsed = GetScriptSchema.parse(args);
+  const absPath = resolveScriptFile(parsed.path);
   const content = fs.readFileSync(absPath, "utf-8");
   const lines = content.split(/\r?\n/);
   const preview = lines.slice(0, 200).join("\n");
@@ -322,10 +343,7 @@ function handleListCategories() {
 
 function handleGetScriptHelp(args: unknown) {
   const parsed = GetScriptHelpSchema.parse(args);
-  const repoRoot = path.resolve(scriptsRoot, "..");
-  const absPath = path.resolve(repoRoot, parsed.path);
-  if (!absPath.startsWith(scriptsRoot + path.sep) && absPath !== scriptsRoot) throw new Error(`Path traversal detected: ${parsed.path}`);
-  if (!fs.existsSync(absPath)) throw new Error(`Script not found: ${parsed.path}`);
+  const absPath = resolveScriptFile(parsed.path);
   const content = fs.readFileSync(absPath, "utf-8");
   const helpBlock = extractHelpBlock(content);
   if (!helpBlock) {
@@ -336,10 +354,7 @@ function handleGetScriptHelp(args: unknown) {
 
 function handleValidateScript(args: unknown) {
   const parsed = ValidateScriptSchema.parse(args);
-  const repoRoot = path.resolve(scriptsRoot, "..");
-  const absPath = path.resolve(repoRoot, parsed.path);
-  if (!absPath.startsWith(scriptsRoot + path.sep) && absPath !== scriptsRoot) throw new Error(`Path traversal detected: ${parsed.path}`);
-  if (!fs.existsSync(absPath)) throw new Error(`Script not found: ${parsed.path}`);
+  const absPath = resolveScriptFile(parsed.path);
   const content = fs.readFileSync(absPath, "utf-8");
   const first50 = content.split(/\r?\n/).slice(0, 50).join("\n");
   const checks = {
@@ -369,7 +384,7 @@ function handleValidateScript(args: unknown) {
 const server = new Server(
   {
     name: "bug-free-umbrella",
-    version: "1.0.0",
+    version: packageManifest.version ?? "0.0.0",
   },
   {
     capabilities: {
