@@ -1,6 +1,6 @@
 # Changelog
 
-![Version](https://img.shields.io/badge/version-2.0.5-blue)
+![Version](https://img.shields.io/badge/version-2.1.0-blue)
 ![Release Date](https://img.shields.io/badge/release-2026--12--15-green)
 ![Catalogued Scripts](https://img.shields.io/badge/catalogued%20scripts-381-orange)
 ![Scripts on Disk](https://img.shields.io/badge/scripts%20on%20disk-566-orange)
@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [🌂 About Our Release Names](#-about-our-release-names)
 - **Latest Release:**
+  - [v2.1.0 (2026-12-15) - Aurora - Automation and Supply Chain](#210---2026-12-15---aurora---automation-and-supply-chain)
   - [v2.0.5 (2026-12-15) - Breeze - Dependency and Test Integrity](#205---2026-12-15---breeze---dependency-and-test-integrity)
   - [v2.0.4 (2026-09-17) - Squall - Gate Integrity](#204---2026-09-17---squall---gate-integrity)
   - [v2.0.3 (2026-09-17) - Gale - Destructive-Operation Safety](#203---2026-09-17---gale---destructive-operation-safety)
@@ -66,6 +67,47 @@ Bug-Free Umbrella historically used **weather-themed codenames** for releases. A
 | ⛈️ | **Thunderstorm** | Major (1.x.x) | Significant expansions |
 | 🌪️ | **Hurricane** | Breaking | Major overhauls, breaking changes |
 | 🌈 | **Rainbow** | Quality | Polish, documentation, testing |
+
+---
+
+## [2.1.0] - 2026-12-15 - Aurora - Automation and Supply Chain
+
+> Automation release: releases publish themselves on tag, pull requests get security and
+> path-label automation, Dependabot updates are grouped, and the validation pipeline no
+> longer analyzes the whole repository twice.
+
+### Added
+
+- **Automated GitHub Releases.** On a `v*` tag push, `release-module.yml` now validates the
+  tag-derived version against the latest `CHANGELOG.md` heading, extracts title and notes with
+  `tools/Get-ReleaseNotes.ps1`, packages `BugFreeUmbrella-<version>.zip`, and creates or updates
+  the GitHub Release with the notes and zip asset. PSGallery publishing stays conditional on
+  `PSGALLERY_API_KEY`; manual `workflow_dispatch` still builds and validates only.
+- **CodeQL static analysis** (`codeql.yml`) for `javascript-typescript` in `mcp-server/`, running
+  on relevant push/PR changes, weekly, and manually, with findings uploaded to code scanning.
+- **Dependency Review** (`dependency-review.yml`) gates pull requests against high-severity
+  dependency additions, shows patched versions, and comments on failure.
+- **Pull request path labeler** (`pr-labeler.yml` + `.github/labeler.yml`) via
+  `actions/labeler@v7`, covering documentation, testing, devops, mcp-server and security paths.
+  Adds the `mcp-server` label to the canonical catalog (56 labels).
+- **Grouped Dependabot updates**: minor/patch GitHub Actions and npm updates are grouped into
+  one PR per ecosystem; breaking majors remain individual for review. Auto-merge stays off.
+- **CI tests for the automation**: `Tests/CI/ReleaseNotes.Tests.ps1` covers changelog extraction
+  (including CRLF input and stale/missing versions) and `Tests/CI/Automation.Tests.ps1` guards
+  the workflow/config contracts.
+
+### Changed
+
+- **Validation workflow is roughly twice as fast.** The duplicate full-repository
+  PSScriptAnalyzer policy scan was removed; the remaining single scan is the gate and fails
+  closed on analyzer errors. Workflow concurrency cancels superseded PR runs, every job has a
+  timeout, and the MCP server build caches npm.
+- **Link check resilience**: workflow concurrency/timeout added and `cheatsheetseries.owasp.org`
+  excluded beside `csrc.nist.gov` as an intermittent-503 host.
+- **Repository settings**: `allow_update_branch` enabled so maintainers can update PR branches
+  from the UI (branch deletion on merge was already on).
+- **Documentation**: workflow README and architecture now cover all automation workflows, the
+  release pipeline and the Dependabot grouping.
 
 ---
 
@@ -2035,6 +2077,7 @@ Comprehensive documentation suite:
 
 | Version | Date | Codename | Type | Major Changes |
 |---------|------|----------|------|---------------|
+| **2.1.0** | 2026-12-15 | Aurora | Minor | Automated GitHub Releases, CodeQL, dependency review, PR path labeler, grouped Dependabot updates, faster validation |
 | **2.0.5** | 2026-12-15 | Breeze | Patch | Calendar-safe OneDrive test, stable link gate, dependency automation and mcp-server toolchain updates |
 | **2.0.4** | 2026-09-17 | Squall | Patch | Gate integrity: honest link gate, advanced Azure/Intune cmdlet stubs, @odata.nextLink fix |
 | **2.0.3** | 2026-09-17 | Gale | Patch | Destructive-operation safety (-WhatIf gates, idempotent source config), inventory parity, label single source |

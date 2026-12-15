@@ -1,6 +1,6 @@
 ﻿@{
     # --- Identity ---
-    ModuleVersion      = '2.0.5'
+    ModuleVersion      = '2.1.0'
     GUID               = '7cc494cc-4523-4630-a69e-12b77001c0f0'
     Author             = 'Carme99'
     CompanyName        = 'Carme99'
@@ -421,7 +421,7 @@
             LicenseUri                 = 'https://github.com/Carme99/bug-free-umbrella/blob/main/LICENSE'
             ProjectUri                 = 'https://github.com/Carme99/bug-free-umbrella'
             IconUri                    = ''
-            ReleaseNotes               = '2.0.5 - - 2026-12-15 - Breeze - Dependency and Test Integrity > Maintenance release: the calendar-dependent test that was failing every CI run is fixed, > the weekly link gate has no flaky hosts left, dependency automation is healthy again, and > the mcp-server toolchain and transitive dependencies are current. ### Fixed - **`Get-OneDriveUsageReport` inactivity test had a date time-bomb.** The fixture hardcoded 2026-08-20 as an active site''s last-activity date; after 18 Nov 2026 it crossed th...'
+            ReleaseNotes               = '2.1.0 - - 2026-12-15 - Aurora - Automation and Supply Chain > Automation release: releases publish themselves on tag, pull requests get security and > path-label automation, Dependabot updates are grouped, and the validation pipeline no > longer analyzes the whole repository twice. ### Added - **Automated GitHub Releases.** On a `v*` tag push, `release-module.yml` now validates the tag-derived version against the latest `CHANGELOG.md` heading, extracts title and notes with `tools/Get-ReleaseN...'
             RequireLicenseAcceptance   = $false
             ExternalModuleDependencies = @()
         }
