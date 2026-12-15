@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/Carme99/bug-free-umbrella/main/scripts/.catalog/metadata.schema.json",
   "version": "2.0.0",
-  "generated": "2026-09-17T02:51:27.9395646+01:00",
+  "generated": "2026-12-15T23:35:06.1133033+00:00",
   "totalScripts": 381,
   "excludedScripts": 185,
   "onDiskScripts": 566,
@@ -533,7 +533,7 @@
         {
           "name": "ConfigFile",
           "type": "String",
-          "mandatory": false
+          "mandatory": true
         },
         {
           "name": "GenerateConfig",
@@ -2456,103 +2456,7 @@
       "synopsis": "Check for, download, and install Microsoft 365 Apps updates using the Office Deployment Tool.",
       "description": "Verifies that the Office Deployment Tool (ODT) and its configuration files are present, detects the installed M365 Apps version and update channel from the ClickToRun registry configuration, and queri",
       "tags": [],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Color",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "NoNewLine",
-          "type": "SwitchParameter",
-          "mandatory": false
-        },
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "ChannelGuid",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "ChannelGuid",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "InstalledVersion",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "LatestVersion",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "ArgumentList",
-          "type": "String",
-          "mandatory": true
-        },
-        {
-          "name": "IsUpdate",
-          "type": "Boolean",
-          "mandatory": false
-        },
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "DefaultChoice",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "ChannelGuid",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "ChannelGuid",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "ChannelName",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -3189,12 +3093,12 @@
         {
           "name": "Server",
           "type": "String",
-          "mandatory": false
+          "mandatory": true
         },
         {
           "name": "Username",
           "type": "String",
-          "mandatory": false
+          "mandatory": true
         },
         {
           "name": "Password",
@@ -3239,7 +3143,7 @@
         {
           "name": "Server",
           "type": "String",
-          "mandatory": false
+          "mandatory": true
         },
         {
           "name": "Database",
@@ -3249,7 +3153,7 @@
         {
           "name": "Username",
           "type": "String",
-          "mandatory": false
+          "mandatory": true
         },
         {
           "name": "Port",
@@ -3698,13 +3602,7 @@
         "azure",
         "backup"
       ],
-      "parameters": [
-        {
-          "name": "nDays",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -3865,28 +3763,7 @@
       "synopsis": "Deploy the restart notification script and scheduled task.",
       "description": "Deploys a toast notification script (RestartNotification.ps1) and registers a scheduled task that shows it after uptime/detect.ps1 flags a device that has not been restarted for 4+ days. Installs the",
       "tags": [],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "LogRoot",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Path",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Content",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -5110,13 +4987,7 @@
       "tags": [
         "network"
       ],
-      "parameters": [
-        {
-          "name": "Name",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -5406,33 +5277,7 @@
       "tags": [
         "certificate"
       ],
-      "parameters": [
-        {
-          "name": "ArgumentList",
-          "type": "String[]",
-          "mandatory": false
-        },
-        {
-          "name": "Blob",
-          "type": "Byte[]",
-          "mandatory": false
-        },
-        {
-          "name": "CertificatesPath",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "StoreLabel",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "ActionsRef",
-          "type": "PSReference",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -5578,33 +5423,7 @@
       "tags": [
         "certificate"
       ],
-      "parameters": [
-        {
-          "name": "Cert",
-          "type": "object",
-          "mandatory": false
-        },
-        {
-          "name": "StoreLabel",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Blob",
-          "type": "Byte[]",
-          "mandatory": false
-        },
-        {
-          "name": "CertificatesPath",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "StoreLabel",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -5865,13 +5684,7 @@
       "synopsis": "Removes broken shortcuts from Desktop and Start Menu.",
       "description": "Scans the public Desktop, the Start Menu locations and every per-user Desktop folder (including OneDrive-redirected Desktops) for .lnk shortcuts whose target no longer exists and deletes them. Each de",
       "tags": [],
-      "parameters": [
-        {
-          "name": "Path",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -5886,13 +5699,7 @@
       "synopsis": "Removes stale or orphaned credentials from Windows Credential Manager.",
       "description": "Removes stale application-created (generic) credentials from Windows Credential Manager via cmdkey.exe, using the SAME target list as detect.ps1 so the pair converges. Windows domain credentials ('Dom",
       "tags": [],
-      "parameters": [
-        {
-          "name": "Remaining",
-          "type": "String[]",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -5907,13 +5714,7 @@
       "synopsis": "Remediate low disk space by cleaning temporary files.",
       "description": "Frees up disk space by deleting stale temp files from the Windows temp folder, emptying the Recycle Bin and clearing the Windows Update download cache. Every deletion is gated behind -WhatIf/-Confirm",
       "tags": [],
-      "parameters": [
-        {
-          "name": "Path",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -5942,13 +5743,7 @@
       "synopsis": "Clears bloated Windows Event Logs above a size threshold.",
       "description": "Enumerates all Windows event logs and clears every non-critical log whose file size exceeds the configured threshold; the critical System, Security and Application logs are never cleared - their maxim",
       "tags": [],
-      "parameters": [
-        {
-          "name": "Remaining",
-          "type": "String[]",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -5965,13 +5760,7 @@
       "tags": [
         "onedrive"
       ],
-      "parameters": [
-        {
-          "name": "UserName",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -5986,13 +5775,7 @@
       "synopsis": "Installs available driver updates from Windows Update.",
       "description": "Searches Windows Update for pending driver updates and installs them via the Windows Update COM API, then triggers a Plug and Play hardware rescan when devices report driver problems. Every mutation (",
       "tags": [],
-      "parameters": [
-        {
-          "name": "Remaining",
-          "type": "String[]",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -6022,13 +5805,7 @@
       "synopsis": "Delete user profiles unused beyond the retention threshold.",
       "description": "Removes local user profiles whose LastUseTime is older than 120 days using the documented mechanism Get-CimInstance Win32_UserProfile plus Remove-CimInstance, which invokes DeleteProfileW semantics an",
       "tags": [],
-      "parameters": [
-        {
-          "name": "DmtfValue",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -6149,13 +5926,7 @@
       "synopsis": "Stop stuck Windows Performance Recorder trace sessions.",
       "description": "Detects orphaned WPR-initiated ETW tracing sessions via logman and stops them, then terminates a hung wpr.exe process if one is still running, restoring system performance. Side effects: stops ETW tra",
       "tags": [],
-      "parameters": [
-        {
-          "name": "Name",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -6500,13 +6271,7 @@
       "synopsis": "Detect broken desktop and Start Menu shortcuts that point to missing targets.",
       "description": "This detection script scans for broken shortcuts (.lnk files) that point to non-existent targets and reports them; it deletes or repairs nothing. It checks common locations: per-user Desktops (includi",
       "tags": [],
-      "parameters": [
-        {
-          "name": "Path",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -6580,13 +6345,7 @@
       "tags": [
         "onedrive"
       ],
-      "parameters": [
-        {
-          "name": "UserName",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -6634,13 +6393,7 @@
       "tags": [
         "intune"
       ],
-      "parameters": [
-        {
-          "name": "Value",
-          "type": "object",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -6673,13 +6426,7 @@
       "tags": [
         "intune"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String[]",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -6743,13 +6490,7 @@
       "tags": [
         "device"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String[]",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -6794,13 +6535,7 @@
       "synopsis": "Detects issues with Windows Search service.",
       "description": "Verifies that the Windows Search (WSearch) service exists, is running and is set to an automatic startup type, then checks the search index status through the Search.SearchCatalogManager COM object (c",
       "tags": [],
-      "parameters": [
-        {
-          "name": "ComObjectName",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -6902,33 +6637,7 @@
       "tags": [
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "WingetId",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Category",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "FolderName",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "ForceClose",
-          "type": "Boolean",
-          "mandatory": false
-        },
-        {
-          "name": "NotifySeconds",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -6945,23 +6654,7 @@
       "tags": [
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Id",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "SysgetPath",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "PackageId",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -6980,23 +6673,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Id",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "SysgetPath",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "PackageId",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7015,48 +6692,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Seconds",
-          "type": "Int32",
-          "mandatory": false
-        },
-        {
-          "name": "WingetPath",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        },
-        {
-          "name": "Id",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7092,13 +6728,7 @@
       "tags": [
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String[]",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7118,18 +6748,7 @@
       "tags": [
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String[]",
-          "mandatory": false
-        },
-        {
-          "name": "ProcessName",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7150,13 +6769,7 @@
       "tags": [
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String[]",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7176,78 +6789,7 @@
       "tags": [
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String[]",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String[]",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        },
-        {
-          "name": "UserName",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Seconds",
-          "type": "Int32",
-          "mandatory": false
-        },
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "AppName",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Seconds",
-          "type": "Int32",
-          "mandatory": false
-        },
-        {
-          "name": "ProcessName",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        },
-        {
-          "name": "Hook",
-          "type": "ScriptBlock",
-          "mandatory": false
-        },
-        {
-          "name": "HookName",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7274,48 +6816,7 @@
       "tags": [
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String[]",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String[]",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        },
-        {
-          "name": "ProcessName",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Hook",
-          "type": "ScriptBlock",
-          "mandatory": false
-        },
-        {
-          "name": "HookName",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7340,43 +6841,7 @@
       "tags": [
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String[]",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String[]",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        },
-        {
-          "name": "Hook",
-          "type": "ScriptBlock",
-          "mandatory": false
-        },
-        {
-          "name": "HookName",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7416,13 +6881,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7440,13 +6899,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7465,13 +6918,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7489,13 +6936,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7514,68 +6955,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "UserName",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Seconds",
-          "type": "Int32",
-          "mandatory": false
-        },
-        {
-          "name": "Title",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Body",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "AppName",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Seconds",
-          "type": "Int32",
-          "mandatory": false
-        },
-        {
-          "name": "ProcessName",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7598,28 +6978,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7639,68 +6998,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "UserName",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Seconds",
-          "type": "Int32",
-          "mandatory": false
-        },
-        {
-          "name": "Title",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Body",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "AppName",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Seconds",
-          "type": "Int32",
-          "mandatory": false
-        },
-        {
-          "name": "ProcessName",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7723,28 +7021,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7765,13 +7042,7 @@
         "azure",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7791,13 +7062,7 @@
         "azure",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7816,13 +7081,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7842,13 +7101,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7867,13 +7120,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7892,13 +7139,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7916,28 +7157,7 @@
       "tags": [
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7958,13 +7178,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -7983,13 +7197,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8008,13 +7216,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8033,13 +7235,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8057,13 +7253,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8082,13 +7272,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8106,13 +7290,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8131,13 +7309,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8155,13 +7327,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8180,13 +7346,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8204,13 +7364,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8229,13 +7383,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8253,23 +7401,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8289,13 +7421,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8313,13 +7439,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8337,13 +7457,7 @@
       "tags": [
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8360,28 +7474,7 @@
       "tags": [
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8400,13 +7493,7 @@
       "tags": [
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8423,23 +7510,7 @@
       "tags": [
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8459,68 +7530,7 @@
         "teams",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "UserName",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Seconds",
-          "type": "Int32",
-          "mandatory": false
-        },
-        {
-          "name": "Title",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Body",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "AppName",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Seconds",
-          "type": "Int32",
-          "mandatory": false
-        },
-        {
-          "name": "ProcessName",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8543,28 +7553,7 @@
         "teams",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8583,13 +7572,7 @@
       "tags": [
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8606,23 +7589,7 @@
       "tags": [
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8641,13 +7608,7 @@
       "tags": [
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8664,23 +7625,7 @@
       "tags": [
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8699,28 +7644,7 @@
       "tags": [
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8738,28 +7662,7 @@
       "tags": [
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8778,28 +7681,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8818,28 +7700,7 @@
       "tags": [
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8858,28 +7719,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8898,28 +7738,7 @@
       "tags": [
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8938,28 +7757,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -8976,28 +7774,7 @@
       "synopsis": "Updates the C++ 2008 Redistributable silently, skipping while its process runs.",
       "description": "Remediation half of the C++ 2008 Redistributable update pair. Checks whether an update is available and installs it silently; this variant never terminates processes - when the Microsoft.VCRedist.2008",
       "tags": [],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9013,28 +7790,7 @@
       "synopsis": "Detects pending updates for the C++ 2008 Redistributable (Microsoft.VCRedist.2008.x86).",
       "description": "Detection half of the C++ 2008 Redistributable update pair. Checks whether a redistributable update is available and exits non-compliant so remediation can be triggered. Prefers the Microsoft.WinGet.C",
       "tags": [],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9051,28 +7807,7 @@
       "synopsis": "Updates the C++ 2010 x86 Redistributable silently, skipping while its process runs.",
       "description": "Remediation half of the C++ 2010 x86 Redistributable update pair. Checks whether an update is available and installs it silently; this variant never terminates processes - when the Microsoft.VCRedist.",
       "tags": [],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9088,28 +7823,7 @@
       "synopsis": "Detects pending updates for the C++ 2008 Redistributable (Microsoft.VCRedist.2010.x86).",
       "description": "Detection half of the C++ 2008 Redistributable update pair. Checks whether a redistributable update is available and exits non-compliant so remediation can be triggered. Prefers the Microsoft.WinGet.C",
       "tags": [],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9126,28 +7840,7 @@
       "synopsis": "Updates the C++ 2012 x64 Redistributable silently, skipping while its process runs.",
       "description": "Remediation half of the C++ 2012 x64 Redistributable update pair. Checks whether an update is available and installs it silently; this variant never terminates processes - when the Microsoft.VCRedist.",
       "tags": [],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9163,28 +7856,7 @@
       "synopsis": "Detects pending updates for the C++ 2008 Redistributable (Microsoft.VCRedist.2012.x64).",
       "description": "Detection half of the C++ 2008 Redistributable update pair. Checks whether a redistributable update is available and exits non-compliant so remediation can be triggered. Prefers the Microsoft.WinGet.C",
       "tags": [],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9203,28 +7875,7 @@
       "tags": [
         "intune"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9243,28 +7894,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9283,28 +7913,7 @@
       "tags": [
         "intune"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9323,28 +7932,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9363,28 +7951,7 @@
       "tags": [
         "intune"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9403,28 +7970,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9443,28 +7989,7 @@
       "tags": [
         "intune"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9483,28 +8008,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9524,28 +8028,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9564,28 +8047,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9605,28 +8067,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9645,28 +8086,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9686,68 +8106,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "UserName",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Seconds",
-          "type": "Int32",
-          "mandatory": false
-        },
-        {
-          "name": "Title",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Body",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "AppName",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Seconds",
-          "type": "Int32",
-          "mandatory": false
-        },
-        {
-          "name": "ProcessName",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9770,28 +8129,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9811,28 +8149,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9851,28 +8168,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9892,28 +8188,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [
@@ -9932,28 +8207,7 @@
         "intune",
         "winget"
       ],
-      "parameters": [
-        {
-          "name": "Message",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Level",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "Arguments",
-          "type": "String",
-          "mandatory": false
-        },
-        {
-          "name": "MaxAttempts",
-          "type": "Int32",
-          "mandatory": false
-        }
-      ],
+      "parameters": [],
       "hasCmdletBinding": true,
       "requiresModules": [],
       "functionsExported": [

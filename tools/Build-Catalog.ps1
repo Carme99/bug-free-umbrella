@@ -248,9 +248,11 @@ foreach ($file in $psFiles) {
             foreach ($attr in $p.Attributes) {
                 if ($attr.TypeName.Name -eq 'Parameter') {
                     foreach ($named in $attr.NamedArguments) {
-                        if ($named.ArgumentName -eq 'Mandatory' -and $named.Argument) {
-                            $val = $named.Argument.Extent.Text
-                            if ($val -match 'true|\$true') { $isMandatory = $true }
+                        if ($named.ArgumentName -eq 'Mandatory') {
+                            # `[Parameter(Mandatory)]` parses its shorthand as the literal
+                            # text "Mandatory"; `Mandatory=$true/$false` gives the value.
+                            $val = if ($null -ne $named.Argument) { $named.Argument.Extent.Text.Trim() } else { 'true' }
+                            if ($val -match '^(?i)(\$true|true|mandatory)$') { $isMandatory = $true }
                         }
                     }
                 }
@@ -262,40 +264,6 @@ foreach ($file in $psFiles) {
             }
         }
     }
-    # Also check function param blocks
-    if ($paramList.Count -eq 0 -and $null -ne $ast) {
-        $funcAsts = $ast.FindAll(
-            { param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true
-        )
-        foreach ($f in $funcAsts) {
-            if ($null -ne $f.Body.ParamBlock) {
-                foreach ($p in $f.Body.ParamBlock.Parameters) {
-                    $pName = $p.Name.VariablePath.UserPath
-                    $pType = 'object'
-                    if ($null -ne $p.StaticType -and $p.StaticType.Name -ne 'Object') {
-                        $pType = $p.StaticType.Name
-                    }
-                    $isMandatory = $false
-                    foreach ($attr in $p.Attributes) {
-                        if ($attr.TypeName.Name -eq 'Parameter') {
-                            foreach ($named in $attr.NamedArguments) {
-                                if ($named.ArgumentName -eq 'Mandatory' -and $named.Argument) {
-                                    $val = $named.Argument.Extent.Text
-                                    if ($val -match 'true|\$true') { $isMandatory = $true }
-                                }
-                            }
-                        }
-                    }
-                    $paramList += [ordered]@{
-                        name      = $pName
-                        type      = $pType
-                        mandatory = $isMandatory
-                    }
-                }
-            }
-        }
-    }
-
     # Functions exported (top-level function definitions)
     $functionsExported = @()
     if ($null -ne $ast) {
