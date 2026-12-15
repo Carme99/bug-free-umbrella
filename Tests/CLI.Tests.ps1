@@ -98,6 +98,56 @@ Describe "Umbrella CLI" -Tag 'CLI' {
         It "Invoke-BUScript rejects path outside repo" {
             { Invoke-BUScript -Path '../../etc/passwd' -ErrorAction Stop } | Should -Throw
         }
+
+        It "Invoke-BUScript executes a repository script and returns output with -PassThru" {
+            $probeDir = Join-Path $script:RepoRoot ("Tests/.tmp-invoke-" + [guid]::NewGuid().ToString('N'))
+            $probe = Join-Path $probeDir 'probe.ps1'
+            New-Item -ItemType Directory -Path $probeDir -Force | Out-Null
+            try {
+                Set-Content -LiteralPath $probe -Encoding utf8 -Value @(
+                    '[CmdletBinding(SupportsShouldProcess = $true)]'
+                    'param()'
+                    "if (`$PSCmdlet.ShouldProcess('BU-TARGET', 'BU-ACTION')) { Write-Output 'EXECUTED' }"
+                )
+                $result = Invoke-BUScript -Path $probe -PassThru
+                $result | Should -Be 'EXECUTED' -Because "invoking without -WhatIf must actually run the target script"
+            }
+            finally {
+                Remove-Item -LiteralPath $probeDir -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
+
+        It "Invoke-BUScript -WhatIf forwards -WhatIf to targets that support ShouldProcess" {
+            $probeDir = Join-Path $script:RepoRoot ("Tests/.tmp-invoke-" + [guid]::NewGuid().ToString('N'))
+            $probe = Join-Path $probeDir 'probe.ps1'
+            New-Item -ItemType Directory -Path $probeDir -Force | Out-Null
+            try {
+                Set-Content -LiteralPath $probe -Encoding utf8 -Value @(
+                    '[CmdletBinding(SupportsShouldProcess = $true)]'
+                    'param()'
+                    "if (`$WhatIfPreference) { Write-Output 'TARGET-SAW-WHATIF' }"
+                    "if (`$PSCmdlet.ShouldProcess('BU-TARGET', 'BU-ACTION')) { Write-Output 'EXECUTED' }"
+                )
+                $result = Invoke-BUScript -Path $probe -WhatIf -PassThru
+                $result | Should -Be 'TARGET-SAW-WHATIF' -Because "-WhatIf must be forwarded to the target script"
+            }
+            finally {
+                Remove-Item -LiteralPath $probeDir -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
+
+        It "Invoke-BUScript rejects an existing script outside the repository root" {
+            $outsideDir = Join-Path ([System.IO.Path]::GetTempPath()) ("bu-outside-" + [guid]::NewGuid().ToString('N'))
+            $outside = Join-Path $outsideDir 'outside.ps1'
+            New-Item -ItemType Directory -Path $outsideDir -Force | Out-Null
+            try {
+                Set-Content -LiteralPath $outside -Encoding utf8 -Value 'Write-Output "OUTSIDE-EXECUTED"'
+                { Invoke-BUScript -Path $outside -WhatIf -ErrorAction Stop } | Should -Throw -ExpectedMessage '*outside the repository root*'
+            }
+            finally {
+                Remove-Item -LiteralPath $outsideDir -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
     }
 
     Context "Completer and interactive fallback" {
