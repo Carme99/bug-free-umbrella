@@ -343,7 +343,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
           cache-dependency-path: 'mcp-server/package-lock.json'
 
@@ -358,6 +358,11 @@ jobs:
         working-directory: mcp-server
         shell: bash
         run: npm run build
+
+      - name: Test (npm test)
+        working-directory: mcp-server
+        shell: bash
+        run: npm test
 
       - name: Smoke — built entry point exists
         working-directory: mcp-server

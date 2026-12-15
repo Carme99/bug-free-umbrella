@@ -123,5 +123,12 @@ Describe 'Repository automation contracts' {
             $wf | Should -Not -Match 'Falling back to per-file analysis'
             ([regex]::Matches($wf, 'Invoke-ScriptAnalyzer @invokeArgs')).Count | Should -Be 1
         }
+
+        It 'runs the MCP server test suite on Node 24 after building' {
+            $wf = Read-RepoText '.github/workflows/validate-powershell.yml'
+            $wf | Should -Match "node-version:\s*'24'"
+            $wf | Should -Match 'name: Test \(npm test\)'
+            $wf | Should -Match 'run: npm test'
+        }
     }
 }
