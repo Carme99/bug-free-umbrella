@@ -215,8 +215,10 @@ function Register-BUCompleter {
     $catalog = $null
     try { $catalog = Get-BUCatalog } catch { Write-Verbose "Completer catalog load failed: $($_.Exception.Message)" }
     $categories = @()
+    $catalogEntries = @()
     if ($catalog) {
-        $categories = @($catalog.scripts | ForEach-Object { ($_.category -split '/')[0] } | Sort-Object -Unique)
+        $catalogEntries = @($catalog.scripts)
+        $categories = @($catalogEntries | ForEach-Object { ($_.category -split '/')[0] } | Sort-Object -Unique)
     }
     if (-not $categories) { $categories = $domains }
     $categoryCompleter = {
@@ -229,16 +231,18 @@ function Register-BUCompleter {
     }.GetNewClosure()
     Register-ArgumentCompleter -CommandName Get-BUScript -ParameterName Category -ScriptBlock $categoryCompleter -ErrorAction SilentlyContinue
     Register-ArgumentCompleter -CommandName Invoke-BUScript -ParameterName Category -ScriptBlock $categoryCompleter -ErrorAction SilentlyContinue
+    # Capture catalog strings at registration time: argument completers execute outside
+    # the module scope, so calling the private Get-BUCatalog from the closure silently
+    # finds no matches.
+    $pathCandidates = @($catalogEntries | ForEach-Object {
+            [pscustomobject]@{ Candidate = "scripts/$($_.path)"; Name = $_.name; Synopsis = $_.synopsis }
+        } | Sort-Object Candidate)
     $pathCompleter = {
         param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
-        $entries = $null
-        try { $entries = @((Get-BUCatalog).scripts) } catch { Write-Verbose "Path completer catalog load failed: $($_.Exception.Message)" }
-        if (-not $entries) { return }
+        if (-not $pathCandidates) { return }
         $prefix = if ($null -ne $wordToComplete) { $wordToComplete.ToLowerInvariant() } else { '' }
-        $entries |
-            ForEach-Object { [pscustomobject]@{ Candidate = "scripts/$($_.path)"; Name = $_.name; Synopsis = $_.synopsis } } |
+        $pathCandidates |
             Where-Object { $_.Candidate.ToLowerInvariant().StartsWith($prefix) } |
-            Sort-Object Candidate |
             Select-Object -First 100 |
             ForEach-Object {
                 $tip = "$($_.Name) - $($_.Synopsis)"
@@ -246,12 +250,11 @@ function Register-BUCompleter {
             }
     }.GetNewClosure()
     Register-ArgumentCompleter -CommandName Invoke-BUScript -ParameterName Path -ScriptBlock $pathCompleter -ErrorAction SilentlyContinue
+    $nameCandidates = @($catalogEntries | ForEach-Object { $_.name } | Sort-Object -Unique)
     $nameCompleter = {
         param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
-        $names = $null
-        try { $names = (Get-BUCatalog).scripts.name } catch { Write-Verbose "Name completer catalog load failed: $($_.Exception.Message)" }
-        if (-not $names) { return }
-        $names | Where-Object { $_ -like "$wordToComplete*" } | ForEach-Object {
+        if (-not $nameCandidates) { return }
+        $nameCandidates | Where-Object { $_ -like "$wordToComplete*" } | ForEach-Object {
             [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)
         }
     }.GetNewClosure()

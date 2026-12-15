@@ -172,6 +172,21 @@ Describe "Umbrella CLI" -Tag 'CLI' {
             $domains.Count | Should -Be 8
         }
 
+        It "returns real category, name and script-path completions" {
+            Register-BUCompleter -ErrorAction SilentlyContinue
+            $cases = @(
+                @{ Script = 'Get-BUScript -Category cl'; Expected = 'cloud' }
+                @{ Script = 'Get-BUScript -Name Analyze-Bui'; Expected = 'Analyze-BuildPerformance.ps1' }
+                @{ Script = 'Get-BUScript -Search Analyze-Bui'; Expected = 'Analyze-BuildPerformance.ps1' }
+                @{ Script = 'Invoke-BUScript -Path scripts/endpoints/remediation/system/Invoke-RemediationFixTemp'; Expected = 'Invoke-RemediationFixTempFiles.ps1' }
+            )
+            foreach ($case in $cases) {
+                $expansions = TabExpansion2 -inputScript $case.Script -cursorColumn $case.Script.Length
+                $texts = @($expansions.CompletionMatches | ForEach-Object { $_.CompletionText })
+                ($texts | Where-Object { $_ -like "*$($case.Expected)" }).Count | Should -BeGreaterThan 0 -Because "completion for '$($case.Script)' should include $($case.Expected)"
+            }
+        }
+
         It "-Interactive falls back to console menu when Out-GridView is absent (Ubuntu)" {
             Mock Out-GridView { throw "Out-GridView not available on this platform" } -ModuleName BugFreeUmbrella -ErrorAction SilentlyContinue
             Mock Read-Host { return '1' } -ModuleName BugFreeUmbrella -ErrorAction SilentlyContinue
