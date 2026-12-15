@@ -136,6 +136,12 @@ as stale/dependencies that other workflows or maintainers set by hand).
 **Triggers:**
 - Pull request opened, synchronised or reopened (`pull_request_target`, so fork PRs can be labelled without executing PR code)
 
+> **Repository setting required:** since 2026-12-02 GitHub blocks `pull_request_target` by default on
+> public repositories unless an Actions event policy allows it. This repository has a path-scoped policy
+> ("Allow pull_request_target for PR labeler", id 33841) that permits only `.github/workflows/pr-labeler.yml`
+> to use `pull_request_target`. Without it every run ends in `startup_failure` with zero jobs. Recreate with
+> `POST repos/Carme99/bug-free-umbrella/actions/policies` if the policy is ever removed.
+
 **What it does:**
 - Uses `actions/labeler@v7` to label documentation, testing, devops, mcp-server and security changes
 - `sync-labels: true` removes labels from the managed set when they no longer match
