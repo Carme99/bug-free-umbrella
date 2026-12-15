@@ -111,17 +111,19 @@ as stale/dependencies that other workflows or maintainers set by hand).
 **Purpose:** Builds and publishes the `BugFreeUmbrella` module on release tags
 
 **Triggers:**
-- Push of a `v*` tag
+- Push of a final `vX.Y.Z` tag
 - Manual dispatch (`workflow_dispatch`)
 
 **What it does:**
-- Validates that the tag-derived version is the latest CHANGELOG release heading and extracts the release title and notes via `tools/Get-ReleaseNotes.ps1`
-- Builds the module from `src/BugFreeUmbrella/` (type check + `Test-ModuleManifest` gate with version parity against the tag)
-- Packages `BugFreeUmbrella-<version>.zip` for the release asset
-- Publishes to PSGallery **only** when the tag starts with `v` AND `PSGALLERY_API_KEY` is configured; otherwise the publish step is skipped with an explicit notice (the key never appears inline in step scripts)
-- Creates or updates the GitHub Release on `v*` tags with the CHANGELOG notes and module zip asset (via `gh release create/edit/upload`)
-- Manual `workflow_dispatch` builds and validates only — it never publishes or creates a release
-- Uploads the built module directory as the `bugfreeumbrella-module` artifact
+- Resolves the release version from a final `vX.Y.Z` tag (prerelease/build tags are rejected before any build) or from the latest `CHANGELOG.md` heading on manual dispatch
+- Runs `tools/Test-ReleaseReadiness.ps1`: version parity across `CHANGELOG.md`, `BugFreeUmbrella.psd1` and `mcp-server/package.json`, plus release-notes extraction via `tools/Get-ReleaseNotes.ps1`
+- On tag pushes only, verifies the tag commit is contained in `main` via the GitHub compare API (stops unmerged branches being released)
+- Builds the module from `src/BugFreeUmbrella/` with pinned PSScriptAnalyzer 1.25.0 and runs the `Test-ModuleManifest` gate
+- Packages `BugFreeUmbrella-<version>.zip` (both tag and manual dispatch; dispatch is a full build/packaging rehearsal)
+- Publishes to PSGallery **only** on tag pushes with `PSGALLERY_API_KEY` configured; otherwise the publish step is skipped with an explicit notice
+- Creates or updates the GitHub Release on tag pushes with CHANGELOG notes and module zip asset (via `gh release create/edit/upload`)
+- Manual `workflow_dispatch` validates, builds, extracts notes and packages the zip without publishing or creating a release
+- Uploads the built module directory and release zip as the `bugfreeumbrella-module` artifact
 
 **Configuration:**
 - Requires `PSGALLERY_API_KEY` secret for actual PSGallery publishing (optional)
