@@ -12,13 +12,20 @@ Describe 'Get-OneDriveUsageReport' {
             'Report Refresh Date','Site URL','Owner Display Name','Owner Principal Name','Is Deleted'
             'Last Activity Date','File Count','Active File Count','Storage Used (Byte)','Storage Allocated (Byte)'
         ) -join ','
+        # Dates are relative to the run so the inactivity comparison against 90 days
+        # stays deterministic as the calendar advances. Fixed dates make this a time bomb:
+        # both fixtures eventually fall outside the threshold and the count flips to 2.
+        $today = Get-Date
+        $refreshDate = $today.AddDays(-1).ToString('yyyy-MM-dd')
+        $recentDate = $today.AddDays(-10).ToString('yyyy-MM-dd')
+        $staleDate = $today.AddDays(-200).ToString('yyyy-MM-dd')
         $heavyRow = @(
-            '2026-08-22','https://contoso-my.sharepoint.com/personal/alice_contoso_com'
-            'Alice Heavy','alice@contoso.com','False','2026-08-20','5000','1200','9663676416','10737418240'
+            $refreshDate,'https://contoso-my.sharepoint.com/personal/alice_contoso_com'
+            'Alice Heavy','alice@contoso.com','False',$recentDate,'5000','1200','9663676416','10737418240'
         ) -join ','
         $staleRow = @(
-            '2026-08-22','https://contoso-my.sharepoint.com/personal/bob_contoso_com'
-            'Bob Stale','bob@contoso.com','False','2026-01-15','120','3','1073741824','10737418240'
+            $refreshDate,'https://contoso-my.sharepoint.com/personal/bob_contoso_com'
+            'Bob Stale','bob@contoso.com','False',$staleDate,'120','3','1073741824','10737418240'
         ) -join ','
 
         # Stub product-module cmdlets not installed on this machine so Pester can mock them.

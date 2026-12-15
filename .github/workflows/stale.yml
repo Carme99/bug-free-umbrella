@@ -41,7 +41,9 @@ jobs:
           days-before-pr-stale: 30
           days-before-pr-close: 7
           stale-pr-label: 'stale'
-          exempt-pr-labels: 'pinned,security,work-in-progress'
+          # dependencies keeps Dependabot PRs open until maintainer review;
+          # without it the 30-day stale timer closes them before they can be merged.
+          exempt-pr-labels: 'pinned,security,work-in-progress,dependencies'
 
           # General configuration
           operations-per-run: 100

@@ -23,7 +23,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      # Four hosts are excluded below because they answer 403 to any non-browser client
+      # Hosts are excluded below because they answer 403 to any non-browser client
       # (verified: they 403 the runner's plain GET). Those references are legitimate
       # documentation links rejected by bot filtering, not broken links.
       # Gating. The pre-existing link debt (issue #317) is cleared: the 57 links the first
@@ -48,6 +48,7 @@ jobs:
             --exclude '^https://(www\.)?reddit\.com/'
             --exclude '^https://(endpoint|intune)\.microsoft\.com/'
             --exclude '^https://support\.lenovo\.com/'
+            --exclude '^https://pcsupport\.lenovo\.com/'
             --exclude '^https://www\.hhs\.gov/'
             --accept 200,204,206,301,302,303,307,308
             --timeout 20
