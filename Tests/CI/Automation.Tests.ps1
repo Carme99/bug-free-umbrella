@@ -129,6 +129,17 @@ Describe 'Repository automation contracts' {
             ([regex]::Matches($wf, 'Invoke-ScriptAnalyzer @invokeArgs')).Count | Should -Be 1
         }
 
+        It 'lints workflows with a pinned actionlint version on workflow changes' {
+            $wf = Read-RepoText '.github/workflows/workflow-lint.yml'
+            ([regex]::Matches($wf, "['""]\.github/workflows/\*\*['""]")).Count | Should -Be 2 -Because "push and PR triggers should scope to workflow changes"
+            $wf | Should -Match 'rhysd/actionlint:1\.7\.12'
+            $wf | Should -Match '-ignore SC2129'
+            $wf | Should -Match 'permissions:\s*\n\s*contents:\s*read'
+            $wf | Should -Match 'timeout-minutes:\s*10'
+            $wf | Should -Match 'cancel-in-progress:'
+            Read-RepoText '.github/workflows/README.md' | Should -Match 'workflow-lint\.yml'
+        }
+
         It 'runs the MCP server test suite on Node 24 after building' {
             $wf = Read-RepoText '.github/workflows/validate-powershell.yml'
             $wf | Should -Match "node-version:\s*'24'"
