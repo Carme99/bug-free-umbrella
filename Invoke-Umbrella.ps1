@@ -279,6 +279,7 @@ if (-not [string]::IsNullOrWhiteSpace($Export)) {
     elseif ($Export.EndsWith('/') -or $Export.EndsWith('\') -or @($filtered).Count -gt 1) { $isDir = $true }
     if (-not $isDir -and @($filtered).Count -gt 1) { Write-Error "-Export file path requires a single match; $($filtered.Count) matched."; exit 1 }
     $exported = 0
+    $whatIfCount = 0
     foreach ($entry in $filtered) {
         $src = Join-Path $repoRoot ("scripts/" + $entry.path); if (-not (Test-Path -LiteralPath $src)) { $src = Join-Path $repoRoot $entry.path }
         if (-not (Test-Path -LiteralPath $src)) { Write-Warning "Source not found, skipping: $($entry.path)"; continue }
@@ -306,8 +307,11 @@ if (-not [string]::IsNullOrWhiteSpace($Export)) {
         }
         try {
             if ($PSCmdlet.ShouldProcess($dst, "Copy $($entry.path)")) { Copy-Item -LiteralPath $src -Destination $dst -Force; $exported++; Write-Verbose "Exported $($entry.path) -> $dst" }
-            else { Write-Host "[WhatIf] Would copy $($entry.path) -> $dst" -ForegroundColor DarkGray; $exported++ }
+            else { Write-Host "[WhatIf] Would copy $($entry.path) -> $dst" -ForegroundColor DarkGray; $whatIfCount++ }
         } catch { Write-Error "Export failed for $($entry.path): $($_.Exception.Message)"; exit 1 }
+    }
+    if ($whatIfCount -gt 0) {
+        Write-Host ("[WhatIf] Would export {0} script(s) to {1}" -f $whatIfCount, $Export) -ForegroundColor DarkGray; exit 0
     }
     Write-Host ("[+] Exported {0} script(s) to {1}" -f $exported, $Export) -ForegroundColor Green; exit 0
 }
@@ -319,16 +323,24 @@ if ($Invoke) {
     $tgt = @($filtered)[0]; $fp = Join-Path $repoRoot ("scripts/" + $tgt.path); if (-not (Test-Path -LiteralPath $fp)) { $fp = Join-Path $repoRoot $tgt.path }
     if (-not (Test-Path -LiteralPath $fp)) { Write-Host "[-] Script file not found: $fp" -ForegroundColor Red; exit 1 }
     $hasIBS = Get-Command Invoke-BUScript -ErrorAction SilentlyContinue
+    $isW = [bool]$WhatIfPreference -or $PSBoundParameters.ContainsKey('WhatIf')
     if ($hasIBS) {
-        try { if ($WhatIfPreference.IsPresent -or $PSBoundParameters.ContainsKey('WhatIf')) { Invoke-BUScript -Path $fp -WhatIf } else { Invoke-BUScript -Path $fp } } catch { Write-Host "[-] Invoke failed: $($_.Exception.Message)" -ForegroundColor Red; exit 1 }
+        try {
+            if ($isW) { Invoke-BUScript -Path $fp -WhatIf -PassThru } else { Invoke-BUScript -Path $fp -PassThru }
+        } catch { Write-Host "[-] Invoke failed: $($_.Exception.Message)" -ForegroundColor Red; exit 1 }
     } else {
         $sup = Test-TargetSupportsShouldProcess -ResolvedPath $fp
-        if ($PSCmdlet.ShouldProcess($fp, 'Invoke script')) {
-            $isW = $WhatIfPreference.IsPresent -or $PSBoundParameters.ContainsKey('WhatIf')
-            if ($isW) {
-                if ($sup) { Write-Host ("[*] Invoking: {0} -WhatIf" -f $fp) -ForegroundColor Cyan; try { & $fp -WhatIf 2>&1 | Write-Host -ForegroundColor White } catch { Write-Host "[-] Invoke failed: $($_.Exception.Message)" -ForegroundColor Red } }
-                else { Write-Warning "Target script does not support -WhatIf; showing ShouldProcess message instead." }
-            } else { Write-Host ("[*] Invoking: {0}" -f $fp) -ForegroundColor Cyan; try { & $fp 2>&1 | Write-Host -ForegroundColor White } catch { Write-Host "[-] Invoke failed: $($_.Exception.Message)" -ForegroundColor Red } }
+        if ($isW) {
+            if ($sup) {
+                Write-Host ("[*] Invoking: {0} -WhatIf" -f $fp) -ForegroundColor Cyan
+                try { & $fp -WhatIf 2>&1 | Write-Host -ForegroundColor White } catch { Write-Host "[-] Invoke failed: $($_.Exception.Message)" -ForegroundColor Red }
+            } else {
+                [void]$PSCmdlet.ShouldProcess($fp, 'Invoke script')
+                Write-Warning "Target script does not support -WhatIf; showing ShouldProcess message instead."
+            }
+        } elseif ($PSCmdlet.ShouldProcess($fp, 'Invoke script')) {
+            Write-Host ("[*] Invoking: {0}" -f $fp) -ForegroundColor Cyan
+            try { & $fp 2>&1 | Write-Host -ForegroundColor White } catch { Write-Host "[-] Invoke failed: $($_.Exception.Message)" -ForegroundColor Red }
         }
     }
     exit 0
