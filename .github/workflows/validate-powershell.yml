@@ -7,10 +7,15 @@ on:
     branches: [ main, develop ]
   workflow_dispatch:
 
+concurrency:
+  group: validate-powershell-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   analyze:
     name: PSScriptAnalyzer
     runs-on: windows-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -63,23 +68,8 @@ jobs:
           } catch {
             Write-Host "Invoke-ScriptAnalyzer failed: $($_.Exception.Message)" -ForegroundColor Red
             $_.Exception | Format-List * -Force
-
-            # Fall back to per-file analysis
-            Write-Host "`nFalling back to per-file analysis..." -ForegroundColor Yellow
-            $files = Get-ChildItem -Path $scriptsPath -Filter *.ps1 -Recurse
-            $allResults = @()
-            foreach ($f in $files) {
-              try {
-                Write-Host "Analyzing: $($f.FullName)" -ForegroundColor Gray
-                $r = Invoke-ScriptAnalyzer -Path $f.FullName -Settings $psaSettings -ErrorAction Stop
-                if ($r) { $allResults += $r }
-              } catch {
-                Write-Host "ERROR analyzing $($f.FullName): $($_.Exception.Message)" -ForegroundColor Red
-                Write-Host "Skipping this file and continuing..." -ForegroundColor Yellow
-                # Don't throw - just continue to next file
-              }
-            }
-            $results = $allResults
+            # Fail closed: a partial scan is not a clean scan.
+            exit 1
           }
 
           # Handle results (null/empty-safe) - GATING: fail on any Error severity
@@ -103,29 +93,6 @@ jobs:
             Write-Host "No issues found by PSScriptAnalyzer!" -ForegroundColor Green
           }
 
-      - name: Enforce policy rules (settings of record)
-        shell: pwsh
-        run: |
-          # Policy of record: .vscode/PSScriptAnalyzerSettings.psd1 (same file the
-          # curated analyzer step uses). The documented bar is zero Error-severity
-          # findings across ./scripts; warnings are reported but need no gate.
-          $psaSettings = './.vscode/PSScriptAnalyzerSettings.psd1'
-          if (-not (Test-Path $psaSettings)) {
-            Write-Host "Settings file '$psaSettings' not found. Cannot enforce policy." -ForegroundColor Red
-            exit 1
-          }
-
-          $policyFindings = Invoke-ScriptAnalyzer -Path ./scripts -Recurse -Settings $psaSettings
-          $policyErrors   = @($policyFindings | Where-Object Severity -eq 'Error')
-          $policyWarnings = @($policyFindings | Where-Object Severity -eq 'Warning')
-          Write-Host "Policy enforcement: $($policyErrors.Count) error(s), $($policyWarnings.Count) warning(s)." -ForegroundColor Gray
-          if ($policyErrors.Count -gt 0) {
-            $policyErrors | Format-Table RuleName, ScriptName, Line, Message -AutoSize
-            Write-Host "Policy enforcement found $($policyErrors.Count) error(s). Failing the pipeline." -ForegroundColor Red
-            exit 1
-          }
-          Write-Host "Policy enforcement passed (zero errors under settings of record)." -ForegroundColor Green
-
       - name: Enforce comment-based help (SYNOPSIS presence)
         shell: pwsh
         run: |
@@ -144,6 +111,7 @@ jobs:
   syntax-check:
     name: PowerShell Syntax Validation
     runs-on: windows-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -178,6 +146,7 @@ jobs:
   test:
     name: Pester Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     # Outcome of the module smoke step, consumed by the summary job as a merge gate
     # (the test job gates: summary fails if Pester reports any failure).
@@ -317,6 +286,7 @@ jobs:
   freshness:
     name: Generated Artifact Freshness
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -364,6 +334,7 @@ jobs:
   mcp-server:
     name: MCP Server Build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -373,6 +344,8 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'mcp-server/package-lock.json'
 
       - name: Install dependencies (npm ci)
         working-directory: mcp-server
@@ -425,6 +398,7 @@ jobs:
   summary:
     name: Validation Summary
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: [analyze, syntax-check, test, freshness, mcp-server]
     if: always()
 

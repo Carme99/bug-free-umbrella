@@ -1,0 +1,108 @@
+﻿#Requires -Modules Pester
+
+<#
+.SYNOPSIS
+    Pester contract tests for repository automation configuration.
+
+.DESCRIPTION
+    Guards the automation workflows and configuration (Dependabot grouping, PR path
+    labeler, release publishing, CodeQL, dependency review and validation workflow
+    concurrency/timeouts) against silent regression.
+
+.NOTES
+    File Name      : Automation.Tests.ps1
+    Author         : Carme99
+    Prerequisite   : Pester 5.7.1
+    Version        : 1.0.0
+    Date           : 2026-12-15
+#>
+
+Describe 'Repository automation contracts' {
+    BeforeAll {
+        $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+        function Read-RepoText {
+            param([string]$RelativePath)
+            Get-Content -LiteralPath (Join-Path $repoRoot $RelativePath) -Raw
+        }
+    }
+
+    Context 'Dependabot configuration' {
+        It 'tracks GitHub Actions and npm with grouped minor/patch updates' {
+            $raw = Read-RepoText '.github/dependabot.yml'
+            $raw | Should -Match 'package-ecosystem:\s*"github-actions"'
+            $raw | Should -Match 'package-ecosystem:\s*"npm"'
+            $raw | Should -Match 'directory:\s*"/mcp-server"'
+            $raw | Should -Match 'groups:'
+            ([regex]::Matches($raw, 'update-types:\s*\["minor",\s*"patch"\]')).Count | Should -BeGreaterOrEqual 2
+        }
+    }
+
+    Context 'Pull request labeler' {
+        It 'only labels pull requests with labels present in the canonical catalog' {
+            $catalog = Read-RepoText '.github/labels.json' | ConvertFrom-Json
+            $labeler = Read-RepoText '.github/labeler.yml'
+            $keys = [regex]::Matches($labeler, '(?m)^([a-z0-9][a-z0-9 -]*):\s*$') |
+                ForEach-Object { $_.Groups[1].Value.Trim() }
+            $keys.Count | Should -BeGreaterThan 0
+            foreach ($key in $keys) {
+                @($catalog.PSObject.Properties.Name) | Should -Contain $key
+            }
+        }
+
+        It 'runs on pull_request_target with actions/labeler v7 and pull-requests write' {
+            $wf = Read-RepoText '.github/workflows/pr-labeler.yml'
+            $wf | Should -Match 'pull_request_target:'
+            $wf | Should -Match 'pull-requests:\s*write'
+            $wf | Should -Match 'actions/labeler@v7'
+        }
+    }
+
+    Context 'Release automation' {
+        It 'creates or updates a GitHub Release from the tag and changelog' {
+            $wf = Read-RepoText '.github/workflows/release-module.yml'
+            $wf | Should -Match 'contents:\s*write'
+            $wf | Should -Match 'Get-ReleaseNotes\.ps1'
+            $wf | Should -Match 'gh release create'
+            $wf | Should -Match 'gh release upload'
+            $wf | Should -Match 'gh release edit'
+            $wf | Should -Match 'Compress-Archive'
+            $wf | Should -Match 'RELEASE_ZIP'
+        }
+
+        It 'ships the release-notes helper' {
+            Test-Path -LiteralPath (Join-Path $repoRoot 'tools/Get-ReleaseNotes.ps1') | Should -BeTrue
+        }
+    }
+
+    Context 'Security workflows' {
+        It 'runs CodeQL for javascript-typescript with security-events write' {
+            $wf = Read-RepoText '.github/workflows/codeql.yml'
+            $wf | Should -Match 'github/codeql-action/init@v4'
+            $wf | Should -Match 'github/codeql-action/analyze@v4'
+            $wf | Should -Match 'javascript-typescript'
+            $wf | Should -Match 'security-events:\s*write'
+        }
+
+        It 'runs Dependency Review on pull requests and fails on high severity' {
+            $wf = Read-RepoText '.github/workflows/dependency-review.yml'
+            $wf | Should -Match 'actions/dependency-review-action@v5'
+            $wf | Should -Match 'fail-on-severity:\s*high'
+        }
+    }
+
+    Context 'Validation workflow efficiency' {
+        It 'sets workflow concurrency and job timeouts' {
+            $wf = Read-RepoText '.github/workflows/validate-powershell.yml'
+            $wf | Should -Match '(?m)^concurrency:'
+            $wf | Should -Match 'cancel-in-progress:'
+            ([regex]::Matches($wf, 'timeout-minutes:\s*\d+')).Count | Should -BeGreaterOrEqual 5
+        }
+
+        It 'runs the full-repository PSScriptAnalyzer scan once' {
+            $wf = Read-RepoText '.github/workflows/validate-powershell.yml'
+            $wf | Should -Not -Match 'Enforce policy rules \(settings of record\)'
+            $wf | Should -Not -Match 'Falling back to per-file analysis'
+            ([regex]::Matches($wf, 'Invoke-ScriptAnalyzer @invokeArgs')).Count | Should -Be 1
+        }
+    }
+}

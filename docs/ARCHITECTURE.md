@@ -81,13 +81,17 @@ flowchart TD
 |---|---|---|
 | `validate-powershell.yml` | PRs + pushes to main | **Gating:** PSSA (fails on Error) + syntax check + **Pester tests** (fails on test failures; coverage informational) |
 | `issue-labeler.yml` | Issue open/edit | Auto-applies 36 technology/type/priority labels (28 technology + 6 issue type + 2 priority; resilient: bulk → per-label fallback → auto-create missing) |
-| `markdown-link-check.yml` | PRs touching `*.md`, push to main (`*.md`), weekly, manual | Checks markdown links via lychee. `fail: true`, so a broken link fails the step; the step carries a commented `continue-on-error` while the pre-existing link debt in #317 is cleared. HTTP 429 is no longer treated as healthy |
-| `stale.yml` | Daily | Marks/closes inactive issues (60d) and PRs (30d) |
+| `markdown-link-check.yml` | PRs touching `*.md`, push to main (`*.md`), weekly, manual | Gating lychee check over all repository Markdown; bot-blocked/flaky hosts excluded in the workflow args |
+| `stale.yml` | Daily | Marks/closes inactive issues (60d) and PRs (30d); `dependencies` PRs are exempt |
+| `pr-labeler.yml` | PR open/sync/reopen | Path-based PR labels from `.github/labeler.yml` via `actions/labeler@v7` |
+| `codeql.yml` | Push/PR on `mcp-server/**`, weekly, manual | CodeQL SAST for JavaScript/TypeScript, uploaded to code scanning |
+| `dependency-review.yml` | PRs to main | Fails high-severity dependency additions via `actions/dependency-review-action@v5` |
+| `release-module.yml` | `v*` tag push, manual | Builds/validates module, publishes to PSGallery when configured, creates/updates the GitHub Release with CHANGELOG notes and module zip |
 
 > **Note:** Pester tests run both locally (`Invoke-Pester` via `Tests/Pester.Config.psd1`) and in CI (`test` job in `validate-powershell.yml`). Coverage is enabled but not gating — low coverage does not fail the pipeline.
 ## 4. Release Process
 
-Releases are CHANGELOG-driven — the version lives only in `CHANGELOG.md`. (Pre-relaunch releases used weather-themed codenames; that scheme is retired.)
+Releases are CHANGELOG-driven — the version lives only in `CHANGELOG.md`. (Pre-relaunch releases used weather-themed codenames; that scheme is retired.) A release PR bumps the changelog and module version; pushing the `vX.Y.Z` tag triggers `release-module.yml`, which validates the tag against the latest CHANGELOG heading, builds the module, creates/updates the GitHub Release with `tools/Get-ReleaseNotes.ps1` notes and a `BugFreeUmbrella-X.Y.Z.zip` asset, and (when `PSGALLERY_API_KEY` is configured) publishes to PSGallery.
 
 ```mermaid
 flowchart LR

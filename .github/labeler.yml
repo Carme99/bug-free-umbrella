@@ -1,0 +1,31 @@
+# Path-based pull request labels consumed by .github/workflows/pr-labeler.yml.
+# Every label here must exist in .github/labels.json (guarded by Tests/CI/Automation.Tests.ps1).
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docs/**'
+          - '**/*.md'
+
+testing:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'Tests/**'
+
+devops:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/**'
+          - 'tools/**'
+          - 'install.ps1'
+
+mcp-server:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'mcp-server/**'
+
+security:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'scripts/security/**'
+          - 'SECURITY.md'

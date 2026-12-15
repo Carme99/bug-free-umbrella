@@ -127,6 +127,10 @@
     "color": "FCC624",
     "description": "Linux administration"
   },
+  "mcp-server": {
+    "color": "8B5CF6",
+    "description": "MCP server and catalog tooling"
+  },
   "microsoft-365": {
     "color": "D83B01",
     "description": "Microsoft 365 / Office 365"
