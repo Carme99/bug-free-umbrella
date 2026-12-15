@@ -73,10 +73,12 @@ Bug-Free Umbrella historically used **weather-themed codenames** for releases. T
 
 ## [2.2.0] - 2026-12-15 - Cascade - Release Safety and MCP Coverage
 
-> Release-safety and test-coverage pass: releases validate every version carrier,
-> reject unmerged or prerelease tags and have a non-publishing rehearsal path;
-> the MCP server gains integration tests and path hardening; documentation
-> counts and version claims are guarded by tests.
+> Release-safety, coverage and hardening pass: releases validate every version
+> carrier, reject unmerged or prerelease tags and have a non-publishing
+> rehearsal path; the MCP server gains paginated reads and integration tests;
+> CLI/module invocation and catalog fallbacks are repaired; label and workflow
+> tooling is covered by contract tests; documentation counts and version claims
+> are guarded by tests.
 
 ### Added
 
@@ -88,7 +90,7 @@ Bug-Free Umbrella historically used **weather-themed codenames** for releases. T
   pins PSScriptAnalyzer 1.25.0, and lets `workflow_dispatch` rehearse version
   resolution, readiness, notes extraction, build and zip packaging without
   publishing to PSGallery or creating a GitHub Release.
-- **MCP server integration tests:** 9 `node:test` tests spawn the built server
+- **MCP server integration tests:** 11 `node:test` tests spawn the built server
   over stdio and cover initialize/version, all 5 tools, catalog inventory, search
   filters, script read/help/validate, path-traversal rejection, resources,
   prompts and unknown-tool errors. CI runs `npm test` on Node 24.
@@ -96,6 +98,10 @@ Bug-Free Umbrella historically used **weather-themed codenames** for releases. T
   `scripts/*.ps1` paths with lexical and realpath containment checks;
   `serverInfo.version` is read from `package.json`; the build cleans stale
   `build/` output first.
+- **Paginated MCP script reads:** `get_script` accepts optional `startLine`
+  (1-based) and `lineCount` (1-500), returning `startLine`, `endLine`,
+  `returnedLines`, `hasMoreBefore` and `hasMoreAfter` alongside `preview` and
+  `truncated`; two integration tests cover valid windows and rejected parameters.
 - **Documentation facts guard:** `Tests/CI/DocumentationFacts.Tests.ps1` derives
   script counts, domain totals, documentation page and recipe counts from the
   tree and asserts README, docs, CHANGELOG, manifest and MCP package parity.
@@ -104,6 +110,10 @@ Bug-Free Umbrella historically used **weather-themed codenames** for releases. T
   `release-please` (kept tag-driven workflow; reasons documented).
 - **MCP documentation refresh:** matches the real single-file layout, documents
   the test suite, path rules and Node 24 CI.
+- **Workflow lint:** `workflow-lint.yml` runs pinned `rhysd/actionlint:1.7.12`
+  over every workflow on workflow-changing pushes and pull requests, with
+  read-only permissions, concurrency cancellation and a 10-minute timeout; an
+  automation contract test guards the workflow.
 
 ### Changed
 
@@ -118,13 +128,45 @@ Bug-Free Umbrella historically used **weather-themed codenames** for releases. T
   claiming codenames were retired; CHANGELOG `Last Updated` refreshed.
 - **Dependabot cleanup:** removed the no-op NuGet ecosystem entry; only
   GitHub Actions and `mcp-server` npm updates remain.
+- **CI resilience:** pinned Pester and PSScriptAnalyzer installs retry transient
+  PSGallery failures up to three times before failing the gate; the release
+  workflow uses the same PSScriptAnalyzer retry.
+
+### Fixed
+
+- **`Invoke-BUScript` normal invocation crashed** with
+  `The property 'IsPresent' cannot be found` because the wrapper tested
+  `$WhatIfPreference.IsPresent` on a Boolean. It now runs normally, forwards
+  `-WhatIf` to targets that support `ShouldProcess`, warns for targets that do
+  not, contains resolved scripts to the repository root, and captures catalog
+  candidates for Name/Search/Path completions (completers execute outside module
+  scope, so the previous lazy lookups silently returned nothing).
+- **Catalog filesystem fallback diverged from metadata.json:** `Get-BUCatalog`
+  returned 566 entries including the 185 deprecated forwarding shims and emitted
+  `scripts/`-prefixed paths. It now excludes the same shim trees as
+  `Build-Catalog.ps1` and the MCP server and emits scripts-relative paths and
+  categories.
+- **Launcher previews were dishonest:** `Invoke-Umbrella -Export -WhatIf`
+  reported `[+] Exported N script(s)` and incremented a counter without copying;
+  `-Invoke` did not propagate `-WhatIf`/`-PassThru` cleanly. It now reports a
+  WhatIf plan, only counts real copies, forwards `-WhatIf`, and passes output
+  through.
+- **`Test-Standards.ps1` crashed on single-script repositories** under StrictMode
+  because the file scan produced a scalar FileInfo and `$files.Count` failed. It
+  now wraps the scan in an array and clears findings for each run.
+- **Label tooling silently misreported:** `create-labels.ps1` queried the default
+  30-label page without an explicit repo, and `Sync-Labels.ps1` called DryRun and
+  `-WhatIf` "Sync complete" with fabricated counts while ignoring failed gh
+  mutations. Both now use explicit repos/full label pages, report plans honestly,
+  count only real changes, and exit non-zero on mutation errors.
 
 ### Tests
 
-- Release readiness fixture tests (`Tests/CI/ReleaseReadiness.Tests.ps1`),
-  documentation facts tests (`Tests/CI/DocumentationFacts.Tests.ps1`), MCP
-  integration tests (`mcp-server/test/mcp.test.mjs`) and expanded automation
-  contract tests for the release workflow, MCP test step and Dependabot config.
+- Release readiness (`Tests/CI/ReleaseReadiness.Tests.ps1`), documentation facts,
+  label catalog and workflow-config contracts, fail-closed standards fixtures,
+  standard-version rewrites, label-script fake-gh fixtures, MCP pagination, and
+  expanded CLI/launcher/catalog-fallback coverage. The unchanged suite baseline
+  runs 6930 passed / 0 failed / 11 skipped.
 
 ---
 

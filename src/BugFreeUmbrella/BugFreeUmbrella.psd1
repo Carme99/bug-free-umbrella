@@ -421,7 +421,7 @@
             LicenseUri                 = 'https://github.com/Carme99/bug-free-umbrella/blob/main/LICENSE'
             ProjectUri                 = 'https://github.com/Carme99/bug-free-umbrella'
             IconUri                    = ''
-            ReleaseNotes               = '2.2.0 - - 2026-12-15 - Cascade - Release Safety and MCP Coverage > Release-safety and test-coverage pass: releases validate every version carrier, > reject unmerged or prerelease tags and have a non-publishing rehearsal path; > the MCP server gains integration tests and path hardening; documentation > counts and version claims are guarded by tests. ### Added - **Release readiness gate and rehearsal:** `tools/Test-ReleaseReadiness.ps1` validates the latest `CHANGELOG.md` heading, module manife...'
+            ReleaseNotes               = '2.2.0 - - 2026-12-15 - Cascade - Release Safety and MCP Coverage > Release-safety, coverage and hardening pass: releases validate every version > carrier, reject unmerged or prerelease tags and have a non-publishing > rehearsal path; the MCP server gains paginated reads and integration tests; > CLI/module invocation and catalog fallbacks are repaired; label and workflow > tooling is covered by contract tests; documentation counts and version claims > are guarded by tests. ### Added - **Releas...'
             RequireLicenseAcceptance   = $false
             ExternalModuleDependencies = @()
         }
