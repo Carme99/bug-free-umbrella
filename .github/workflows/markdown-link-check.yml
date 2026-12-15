@@ -24,8 +24,10 @@ jobs:
         uses: actions/checkout@v7
 
       # Hosts are excluded below because they answer 403 to any non-browser client
-      # (verified: they 403 the runner's plain GET). Those references are legitimate
-      # documentation links rejected by bot filtering, not broken links.
+      # (verified: they 403 the runner's plain GET). csrc.nist.gov also returns an
+      # intermittent 503 to the runner (200 on direct re-check; it broke the
+      # 2026-12-14 and 2026-12-15 runs). Those references are legitimate
+      # documentation links rejected by bot/CDN filtering, not broken links.
       # Gating. The pre-existing link debt (issue #317) is cleared: the 57 links the first
       # honest run reported were stale post-restructure paths plus 28 badge links with an
       # empty target, all fixed. A failure here now blocks the job.
@@ -49,6 +51,7 @@ jobs:
             --exclude '^https://(endpoint|intune)\.microsoft\.com/'
             --exclude '^https://support\.lenovo\.com/'
             --exclude '^https://pcsupport\.lenovo\.com/'
+            --exclude '^https://csrc\.nist\.gov/'
             --exclude '^https://www\.hhs\.gov/'
             --accept 200,204,206,301,302,303,307,308
             --timeout 20
