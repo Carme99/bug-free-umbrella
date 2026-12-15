@@ -262,5 +262,5 @@ As the sole maintainer, I'll respond as quickly as possible.
 
 ---
 
-**Last Updated**: 2025-12-28
+**Last Updated**: 2026-12-15
 **Security Policy Version**: 1.0

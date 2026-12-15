@@ -106,7 +106,7 @@ Read this before production use:
 | Scripts | 566 on disk (381 catalogued) |
 | Technology domains | 8 |
 | Catalog subcategories | 22 |
-| Proactive remediation pairs | 51 (102 scripts) |
+| Proactive remediation pairs | 51 (103 scripts) |
 | Winget-managed applications | 35 |
 | Documentation pages | 39 |
 

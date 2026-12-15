@@ -117,6 +117,31 @@ Describe 'Documentation facts and release carriers' {
             Read-RepoText 'SECURITY.md' | Should -Match ("(?m)^\|\s*" + [regex]::Escape("$minor.x") + "\s*\|\s*:white_check_mark:")
         }
 
+        It 'keeps audited documentation claims aligned with the tree' {
+            $readme = Read-RepoText 'README.md'
+            $readme | Should -Match '51 detect/remediate pairs \(103 scripts\)'
+            $readme | Should -Match 'Proactive remediation pairs \| 51 \(103 scripts\)'
+
+            $contributing = Read-RepoText 'CONTRIBUTING.md'
+            $contributing | Should -Match '`fail: true`'
+            $contributing | Should -Not -Match '`fail: false`'
+
+            $warp = Read-RepoText 'WARP.md'
+            $warp | Should -Match 'Invoke-Pester -Path ./Tests/CLI\.Tests\.ps1'
+            $warp | Should -Not -Match 'Tests/Script\.Tests\.ps1'
+
+            $mcpDoc = Read-RepoText 'docs/MCP-Server.md'
+            $mcpDoc | Should -Match '11 integration tests'
+            $mcpDoc | Should -Not -Match '9 integration tests'
+            $mcpReadme = Read-RepoText 'mcp-server/README.md'
+            $mcpReadme | Should -Match 'tsx src/index\.ts — no build needed; restart to reload'
+            $mcpReadme | Should -Not -Match 'tsx watch'
+
+            $securityDate = [regex]::Match((Read-RepoText 'SECURITY.md'), 'Last Updated\*\*: (?<date>\d{4}-\d{2}-\d{2})').Groups['date'].Value
+            $latestReleaseDate = [regex]::Match((Read-RepoText 'CHANGELOG.md'), '(?m)^## \[\d+\.\d+\.\d+\] - (?<date>\d{4}-\d{2}-\d{2})').Groups['date'].Value
+            ([datetime]$securityDate) | Should -BeGreaterOrEqual ([datetime]$latestReleaseDate)
+        }
+
         It 'CHANGELOG Last Updated is not older than the latest release heading' {
             $changelog = Read-RepoText 'CHANGELOG.md'
             $lastUpdatedMatch = [regex]::Match($changelog, '\*\*Last Updated\*\*:\s*(?<date>\d{4}-\d{2}-\d{2})')
