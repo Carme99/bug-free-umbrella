@@ -184,7 +184,8 @@ function Invoke-BUScript {
             throw "Script not found: '$inputPath' — not found"
         }
         $rootPrefix = $canonicalRoot.TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar
-        if (-not $canonicalPath.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+        $comparison = if ($IsWindows) { [System.StringComparison]::OrdinalIgnoreCase } else { [System.StringComparison]::Ordinal }
+        if (-not $canonicalPath.StartsWith($rootPrefix, $comparison)) {
             throw "Path '$inputPath' resolves outside the repository root and cannot be invoked."
         }
         $resolvedPath = $canonicalPath

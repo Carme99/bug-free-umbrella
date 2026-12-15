@@ -197,6 +197,23 @@ Describe "Umbrella CLI" -Tag 'CLI' {
                 Remove-Item -LiteralPath $targetDir -Recurse -Force -ErrorAction SilentlyContinue
             }
         }
+
+        It "Invoke-BUScript rejects a case-variant sibling directory on case-sensitive filesystems" -Skip:(-not $IsLinux) {
+            $parentDir = Split-Path -Parent $script:RepoRoot
+            $leafName = Split-Path -Leaf $script:RepoRoot
+            $variantDir = Join-Path $parentDir $leafName.ToUpperInvariant()
+            if ($variantDir -ceq $script:RepoRoot) { Set-ItResult -Skipped -Because 'repository root is already uppercase'; return }
+            if (Test-Path -LiteralPath $variantDir) { Set-ItResult -Skipped -Because "case-variant sibling already exists: $variantDir"; return }
+            $evil = Join-Path $variantDir 'evil.ps1'
+            New-Item -ItemType Directory -Path $variantDir -Force | Out-Null
+            try {
+                Set-Content -LiteralPath $evil -Encoding utf8 -Value 'Write-Output "CASE-BYPASS-EXECUTED"'
+                { Invoke-BUScript -Path $evil -PassThru -ErrorAction Stop } | Should -Throw -ExpectedMessage '*outside the repository root*'
+            }
+            finally {
+                Remove-Item -LiteralPath $variantDir -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
     }
 
     Context "Completer and interactive fallback" {
