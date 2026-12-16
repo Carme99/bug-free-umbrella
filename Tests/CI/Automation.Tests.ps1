@@ -96,6 +96,13 @@ Describe 'Repository automation contracts' {
             Test-Path -LiteralPath (Join-Path $repoRoot 'tools/Get-ReleaseNotes.ps1') | Should -BeTrue
             Test-Path -LiteralPath (Join-Path $repoRoot 'tools/Test-ReleaseReadiness.ps1') | Should -BeTrue
         }
+
+        It 'uses a valid jq filter when checking for an existing GitHub Release' {
+            $wf = Read-RepoText '.github/workflows/release-module.yml'
+            $wf | Should -Match "--jq '\.\[\]\.tagName'"
+            $wf | Should -Not -Match 'tagName =='
+            $wf | Should -Match '\$existingTags -contains \$tag'
+        }
     }
 
     Context 'Security workflows' {
@@ -154,6 +161,18 @@ Describe 'Repository automation contracts' {
             $wf | Should -Match "node-version:\s*'24'"
             $wf | Should -Match 'name: Test \(npm test\)'
             $wf | Should -Match 'run: npm test'
+        }
+
+        It 'fails the Pester gate closed when config is missing or no tests pass' {
+            $wf = Read-RepoText '.github/workflows/validate-powershell.yml'
+            $wf | Should -Match 'Pester config not found at \./Tests/Pester\.Config\.psd1 — failing closed'
+            $wf | Should -Not -Match 'Pester config not found.*— skipping'
+            $wf | Should -Match '\$result\.TotalCount -eq 0 -or \$result\.PassedCount -eq 0'
+        }
+
+        It 'declares read-only top-level permissions for the validation workflow' {
+            $wf = Read-RepoText '.github/workflows/validate-powershell.yml'
+            $wf | Should -Match '(?m)^permissions:\r?\n\s+contents:\s*read'
         }
     }
 }
