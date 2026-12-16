@@ -133,8 +133,56 @@ function Invoke-BUScript {
         if ([IO.Path]::GetExtension($resolvedPath) -ine '.ps1') {
             throw "Path '$inputPath' is not a PowerShell script (.ps1)."
         }
-        $canonicalRoot = (Resolve-Path -LiteralPath $repoRoot -ErrorAction Stop).Path
-        $canonicalPath = (Resolve-Path -LiteralPath $resolvedPath -ErrorAction Stop).Path
+        # Resolve every path component through symlinks. Resolve-Path returns the lexical
+        # path and does not follow links, so a symlink inside the repo targeting an outside
+        # file would otherwise pass the containment check and execute the outside target.
+        $resolveRealPath = {
+            param([string]$TargetPath)
+            $full = [System.IO.Path]::GetFullPath($TargetPath)
+            $rootPath = [System.IO.Path]::GetPathRoot($full)
+            $relative = $full.Substring($rootPath.Length)
+            $parts = @($relative -split '[\\/]+' | Where-Object { $_ -ne '' })
+            $current = $rootPath
+            foreach ($part in $parts) {
+                $candidate = [System.IO.Path]::Combine($current, $part)
+                if (-not (Test-Path -LiteralPath $candidate)) { return $full }
+                $item = Get-Item -LiteralPath $candidate -Force -ErrorAction Stop
+                $hops = 0
+                while ($item.LinkType -and $hops -lt 40) {
+                    $next = $null
+                    $method = $item.PSObject.Methods['ResolveLinkTarget']
+                    if ($null -ne $method) {
+                        try { $next = $item.ResolveLinkTarget($true) } catch { $next = $null }
+                    }
+                    if ($null -eq $next) {
+                        $raw = $null
+                        $targetVal = $item.Target
+                        if ($targetVal -is [System.Array]) { $raw = $targetVal[0] } else { $raw = $targetVal }
+                        if ($null -ne $raw -and -not [string]::IsNullOrWhiteSpace([string]$raw)) {
+                            $rawText = [string]$raw
+                            if (-not [System.IO.Path]::IsPathRooted($rawText)) {
+                                $rawText = [System.IO.Path]::Combine([System.IO.Path]::GetDirectoryName($candidate), $rawText)
+                            }
+                            $next = Get-Item -LiteralPath $rawText -Force -ErrorAction Stop
+                        }
+                    }
+                    if ($null -eq $next) { throw "Could not resolve symbolic link '$candidate'." }
+                    $item = $next
+                    $hops++
+                }
+                if ($item.LinkType) { throw "Too many symbolic links resolving '$TargetPath'." }
+                $current = $item.FullName
+            }
+            return $current
+        }
+        $canonicalRoot = & $resolveRealPath (Resolve-Path -LiteralPath $repoRoot -ErrorAction Stop).Path
+        $canonicalPath = & $resolveRealPath (Resolve-Path -LiteralPath $resolvedPath -ErrorAction Stop).Path
+        if ([IO.Path]::GetExtension($canonicalPath) -ine '.ps1') {
+            throw "Path '$inputPath' resolves to a non-PowerShell target and cannot be invoked."
+        }
+        if (-not (Test-Path -LiteralPath $canonicalPath -PathType Leaf)) {
+            throw "Script not found: '$inputPath' — not found"
+        }
         $rootPrefix = $canonicalRoot.TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar
         if (-not $canonicalPath.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
             throw "Path '$inputPath' resolves outside the repository root and cannot be invoked."

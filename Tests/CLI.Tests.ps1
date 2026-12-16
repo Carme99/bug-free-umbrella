@@ -148,6 +148,55 @@ Describe "Umbrella CLI" -Tag 'CLI' {
                 Remove-Item -LiteralPath $outsideDir -Recurse -Force -ErrorAction SilentlyContinue
             }
         }
+
+        It "Invoke-BUScript rejects a symlinked script whose target is outside the repository root" -Skip:($IsWindows) {
+            $outsideDir = Join-Path ([System.IO.Path]::GetTempPath()) ("bu-symlink-out-" + [guid]::NewGuid().ToString('N'))
+            $outside = Join-Path $outsideDir 'outside.ps1'
+            $link = Join-Path $script:RepoRoot ("Tests/.tmp-link-" + [guid]::NewGuid().ToString('N') + '.ps1')
+            New-Item -ItemType Directory -Path $outsideDir -Force | Out-Null
+            try {
+                Set-Content -LiteralPath $outside -Encoding utf8 -Value 'Write-Output "OUTSIDE-EXECUTED"'
+                New-Item -ItemType SymbolicLink -Path $link -Target $outside | Out-Null
+                { Invoke-BUScript -Path $link -PassThru -ErrorAction Stop } | Should -Throw -ExpectedMessage '*outside the repository root*'
+            }
+            finally {
+                Remove-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue
+                Remove-Item -LiteralPath $outsideDir -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
+
+        It "Invoke-BUScript rejects a script reached through a symlinked directory outside the repository root" -Skip:($IsWindows) {
+            $outsideDir = Join-Path ([System.IO.Path]::GetTempPath()) ("bu-symlink-dir-" + [guid]::NewGuid().ToString('N'))
+            $outside = Join-Path $outsideDir 'outside.ps1'
+            $dirLink = Join-Path $script:RepoRoot ("Tests/.tmp-linkdir-" + [guid]::NewGuid().ToString('N'))
+            New-Item -ItemType Directory -Path $outsideDir -Force | Out-Null
+            try {
+                Set-Content -LiteralPath $outside -Encoding utf8 -Value 'Write-Output "OUTSIDE-EXECUTED"'
+                New-Item -ItemType SymbolicLink -Path $dirLink -Target $outsideDir | Out-Null
+                { Invoke-BUScript -Path (Join-Path $dirLink 'outside.ps1') -PassThru -ErrorAction Stop } | Should -Throw -ExpectedMessage '*outside the repository root*'
+            }
+            finally {
+                if (Test-Path -LiteralPath $dirLink) { [System.IO.Directory]::Delete($dirLink) }
+                Remove-Item -LiteralPath $outsideDir -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
+
+        It "Invoke-BUScript allows a symlinked script whose target stays inside the repository" -Skip:($IsWindows) {
+            $targetDir = Join-Path $script:RepoRoot ("Tests/.tmp-inside-" + [guid]::NewGuid().ToString('N'))
+            $target = Join-Path $targetDir 'inside.ps1'
+            $link = Join-Path $script:RepoRoot ("Tests/.tmp-link-inside-" + [guid]::NewGuid().ToString('N') + '.ps1')
+            New-Item -ItemType Directory -Path $targetDir -Force | Out-Null
+            try {
+                Set-Content -LiteralPath $target -Encoding utf8 -Value 'Write-Output "INSIDE-EXECUTED"'
+                New-Item -ItemType SymbolicLink -Path $link -Target $target | Out-Null
+                $result = Invoke-BUScript -Path $link -PassThru
+                $result | Should -Be 'INSIDE-EXECUTED'
+            }
+            finally {
+                Remove-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue
+                Remove-Item -LiteralPath $targetDir -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
     }
 
     Context "Completer and interactive fallback" {
