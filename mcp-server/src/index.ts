@@ -15,6 +15,8 @@ import {
   ReadResourceRequestSchema,
   ListPromptsRequestSchema,
   GetPromptRequestSchema,
+  McpError,
+  ErrorCode,
 } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import * as fs from "node:fs";
@@ -63,12 +65,34 @@ function resolveScriptsRoot(): string {
   return candidate1;
 }
 
+function splitContentLines(content: string): string[] {
+  const lines = content.split(/\r?\n/);
+  // A newline-terminated file splits into a phantom trailing empty line; drop it
+  // so totalLines and pagination match the physical line count.
+  if (content.endsWith("\n") && lines.length > 0 && lines[lines.length - 1] === "") {
+    lines.pop();
+  }
+  return lines;
+}
+
 function parseSynopsis(firstLines: string): string {
-  // Match .SYNOPSIS block: .SYNOPSIS on its own line, then next non-empty lines until blank or dot-keyword
-  const synopsisMatch = firstLines.match(/\.SYNOPSIS\s*\r?\n\s*([^\r\n]+)/i);
-  if (synopsisMatch) return synopsisMatch[1].trim();
+  const lines = splitContentLines(firstLines);
+  // Match .SYNOPSIS block: collect continuation lines until a blank line or next dot-keyword/help end.
+  const synopsisIndex = lines.findIndex((line) => /^\s*\.SYNOPSIS\b/i.test(line));
+  if (synopsisIndex >= 0) {
+    const collected: string[] = [];
+    for (let i = synopsisIndex + 1; i < lines.length; i++) {
+      const trimmed = lines[i].trim();
+      if (trimmed === "") {
+        if (collected.length > 0) break;
+        continue;
+      }
+      if (/^(\.\w+|#>|<#)/.test(trimmed)) break;
+      collected.push(trimmed);
+    }
+    if (collected.length > 0) return collected.join(" ").replace(/\s+/g, " ").trim();
+  }
   // Fallback: look for first comment line that looks descriptive
-  const lines = firstLines.split(/\r?\n/);
   for (const l of lines) {
     const t = l.trim().replace(/^#\s*/, "");
     if (t.length > 20 && !t.startsWith("<#") && !t.startsWith(".") && !t.startsWith("#")) {
@@ -169,7 +193,7 @@ function buildCatalog(): void {
     let synopsis = "No synopsis available";
     try {
       const content = fs.readFileSync(absPath, "utf-8");
-      const first50 = content.split(/\r?\n/).slice(0, 50).join("\n");
+      const first50 = splitContentLines(content).slice(0, 50).join("\n");
       synopsis = parseSynopsis(first50) || synopsis;
     } catch {
       // ignore
@@ -270,16 +294,21 @@ function handleSearchScripts(args: unknown) {
   return filtered.slice(0, limit);
 }
 
-function resolveScriptFile(requestedPath: string): string {
+function normalizeScriptPath(requestedPath: string): string {
   if (typeof requestedPath !== "string" || requestedPath.trim() === "") {
     throw new Error("Script path is required.");
   }
-  const normalized = requestedPath.replace(/\\/g, "/");
+  const normalized = path.posix.normalize(requestedPath.replace(/\\/g, "/"));
   if (!normalized.startsWith("scripts/") || !normalized.endsWith(".ps1")) {
     throw new Error(
       `Invalid script path: expected a repo-relative path under scripts/ ending in .ps1, got: ${requestedPath}`
     );
   }
+  return normalized;
+}
+
+function resolveScriptFile(requestedPath: string): { absPath: string; relativePath: string } {
+  const normalized = normalizeScriptPath(requestedPath);
   const repoRoot = path.resolve(scriptsRoot, "..");
   const absPath = path.resolve(repoRoot, normalized);
   if (!absPath.startsWith(scriptsRoot + path.sep)) {
@@ -295,16 +324,19 @@ function resolveScriptFile(requestedPath: string): string {
   if (!realPath.startsWith(realRoot + path.sep)) {
     throw new Error(`Path traversal detected: ${requestedPath}`);
   }
-  return realPath;
+  return { absPath: realPath, relativePath: normalized };
 }
 
 function handleGetScript(args: unknown) {
   const parsed = GetScriptSchema.parse(args);
-  const absPath = resolveScriptFile(parsed.path);
-  const content = fs.readFileSync(absPath, "utf-8");
-  const lines = content.split(/\r?\n/);
+  const resolved = resolveScriptFile(parsed.path);
+  const content = fs.readFileSync(resolved.absPath, "utf-8");
+  const lines = splitContentLines(content);
   const totalLines = lines.length;
   const startLine = parsed.startLine ?? 1;
+  if (startLine > totalLines) {
+    throw new Error(`startLine ${startLine} exceeds totalLines (${totalLines}).`);
+  }
   const lineCount = parsed.lineCount ?? 200;
   const startIndex = startLine - 1;
   const selected = lines.slice(startIndex, startIndex + lineCount);
@@ -313,10 +345,10 @@ function handleGetScript(args: unknown) {
   const helpBlock = extractHelpBlock(content);
   const synopsis = parseSynopsis(lines.slice(0, 50).join("\n"));
   return {
-    path: parsed.path,
-    name: path.basename(parsed.path, ".ps1"),
+    path: resolved.relativePath,
+    name: path.posix.basename(resolved.relativePath, ".ps1"),
     synopsis,
-    lineCount: totalLines,
+    lineCount: selected.length,
     helpBlock: helpBlock ? helpBlock.slice(0, 8000) : null,
     preview,
     startLine,
@@ -356,20 +388,20 @@ function handleListCategories() {
 
 function handleGetScriptHelp(args: unknown) {
   const parsed = GetScriptHelpSchema.parse(args);
-  const absPath = resolveScriptFile(parsed.path);
-  const content = fs.readFileSync(absPath, "utf-8");
+  const resolved = resolveScriptFile(parsed.path);
+  const content = fs.readFileSync(resolved.absPath, "utf-8");
   const helpBlock = extractHelpBlock(content);
   if (!helpBlock) {
-    return { path: parsed.path, help: null, message: "No comment-based help block (<# ... #>) found." };
+    return { path: resolved.relativePath, help: null, message: "No comment-based help block (<# ... #>) found." };
   }
-  return { path: parsed.path, help: helpBlock };
+  return { path: resolved.relativePath, help: helpBlock };
 }
 
 function handleValidateScript(args: unknown) {
   const parsed = ValidateScriptSchema.parse(args);
-  const absPath = resolveScriptFile(parsed.path);
-  const content = fs.readFileSync(absPath, "utf-8");
-  const first50 = content.split(/\r?\n/).slice(0, 50).join("\n");
+  const resolved = resolveScriptFile(parsed.path);
+  const content = fs.readFileSync(resolved.absPath, "utf-8");
+  const first50 = splitContentLines(content).slice(0, 50).join("\n");
   const checks = {
     hasSynopsis: /\.SYNOPSIS/i.test(first50) || /\.SYNOPSIS/i.test(content.slice(0, 3000)),
     hasCmdletBinding: /\[CmdletBinding\s*\(/i.test(content),
@@ -383,7 +415,7 @@ function handleValidateScript(args: unknown) {
   if (!checks.hasErrorActionPreference) issues.push("Missing $ErrorActionPreference = 'Stop' (recommended for try/catch scripts).");
   const passed = issues.length === 0;
   return {
-    path: parsed.path,
+    path: resolved.relativePath,
     passed,
     checks,
     issues,
@@ -420,7 +452,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
           properties: {
             query: { type: "string", description: "Search term (fuzzy match on name/synopsis/category)" },
             category: { type: "string", description: "Filter by domain (automation, cloud, collaboration, data, endpoints, infrastructure, security, utilities)" },
-            limit: { type: "number", description: "Max results (default 10, max 50)", default: 10, minimum: 1, maximum: 50 },
+            limit: { type: "integer", description: "Max results (default 10, max 50)", default: 10, minimum: 1, maximum: 50 },
           },
           required: ["query"],
         },
@@ -432,8 +464,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
           type: "object",
           properties: {
             path: { type: "string", description: "Repo-relative script path, e.g. scripts/cloud/azure/core/Monitor-AzureResources.ps1" },
-            startLine: { type: "number", description: "1-based first line of the preview window (default 1)", minimum: 1 },
-            lineCount: { type: "number", description: "Max lines to return in the preview (default 200, max 500)", minimum: 1, maximum: 500 },
+            startLine: { type: "integer", description: "1-based first line of the preview window (default 1)", minimum: 1 },
+            lineCount: { type: "integer", description: "Max lines to return in the preview (default 200, max 500)", minimum: 1, maximum: 500 },
           },
           required: ["path"],
         },
@@ -541,7 +573,7 @@ server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
       ],
     };
   }
-  throw new Error(`Resource not found: ${uri}`);
+  throw new McpError(ErrorCode.InvalidParams, `Resource not found: ${uri}`);
 });
 
 // Prompts
@@ -563,8 +595,12 @@ server.setRequestHandler(ListPromptsRequestSchema, async () => {
 server.setRequestHandler(GetPromptRequestSchema, async (request) => {
   const { name, arguments: args } = request.params;
   if (name === "find-script") {
-    const task = (args?.task as string) ?? "unknown task";
-    const domain = (args?.domain as string) ?? "";
+    const rawTask = args?.task;
+    if (typeof rawTask !== "string" || rawTask.trim() === "") {
+      throw new McpError(ErrorCode.InvalidParams, "Prompt find-script requires a non-empty 'task' argument.");
+    }
+    const task = rawTask.trim();
+    const domain = typeof args?.domain === "string" ? args.domain.trim() : "";
     return {
       description: "Find a script for the given task",
       messages: [
@@ -578,7 +614,7 @@ server.setRequestHandler(GetPromptRequestSchema, async (request) => {
       ],
     };
   }
-  throw new Error(`Prompt not found: ${name}`);
+  throw new McpError(ErrorCode.InvalidParams, `Prompt not found: ${name}`);
 });
 
 // ---------------------------------------------------------------------------

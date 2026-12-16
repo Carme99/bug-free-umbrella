@@ -118,6 +118,11 @@ test("tools/list exposes the five catalog tools", async () => {
       "search_scripts",
       "validate_script",
     ]);
+    const search = response.result.tools.find((tool) => tool.name === "search_scripts");
+    const getScript = response.result.tools.find((tool) => tool.name === "get_script");
+    assert.equal(search.inputSchema.properties.limit.type, "integer");
+    assert.equal(getScript.inputSchema.properties.startLine.type, "integer");
+    assert.equal(getScript.inputSchema.properties.lineCount.type, "integer");
   } finally {
     await client.close();
   }
@@ -175,7 +180,20 @@ test("get_script returns preview and help for a catalogued script", async () => 
     assert.equal(isError, false);
     assert.equal(json.path, knownPath);
     assert.ok(json.lineCount > 0);
+    assert.equal(json.lineCount, json.returnedLines);
     assert.ok(json.preview.includes(".SYNOPSIS") || json.helpBlock?.includes(".SYNOPSIS"));
+  } finally {
+    await client.close();
+  }
+});
+
+test("get_script returns the complete multi-line synopsis", async () => {
+  const client = await startServer();
+  try {
+    const ssmsPath = "scripts/endpoints/remediation/winget/development/SSMS/Invoke-WingetSSMS.ps1";
+    const { isError, json } = await client.callTool("get_script", { path: ssmsPath });
+    assert.equal(isError, false);
+    assert.match(json.synopsis, /Remediations\.$/);
   } finally {
     await client.close();
   }
@@ -186,15 +204,20 @@ test("get_script paginates with startLine and lineCount", async () => {
   try {
     const full = await client.callTool("get_script", { path: knownPath });
     assert.equal(full.isError, false);
+    const raw = readFileSync(path.join(repoRoot, knownPath), "utf8");
+    const physicalLines = raw.split(/\r?\n/).length - (raw.endsWith("\n") ? 1 : 0);
+    assert.equal(full.json.totalLines, physicalLines);
     assert.equal(full.json.startLine, 1);
     assert.equal(full.json.hasMoreBefore, false);
     assert.ok(full.json.returnedLines > 0);
     assert.equal(full.json.endLine, full.json.returnedLines);
+    assert.equal(full.json.lineCount, full.json.returnedLines);
 
     const page = await client.callTool("get_script", { path: knownPath, startLine: 2, lineCount: 3 });
     assert.equal(page.isError, false);
     assert.equal(page.json.startLine, 2);
     assert.equal(page.json.returnedLines, 3);
+    assert.equal(page.json.lineCount, 3);
     assert.equal(page.json.endLine, 4);
     assert.equal(page.json.preview.split("\n").length, 3);
     assert.equal(page.json.hasMoreBefore, true);
@@ -211,8 +234,39 @@ test("get_script paginates with startLine and lineCount", async () => {
     assert.equal(tail.json.startLine, full.json.totalLines);
     assert.equal(tail.json.endLine, full.json.totalLines);
     assert.equal(tail.json.returnedLines, 1);
+    assert.equal(tail.json.lineCount, 1);
+    assert.ok(tail.json.preview.trim().length > 0);
     assert.equal(tail.json.hasMoreAfter, false);
     assert.equal(tail.json.truncated, false);
+  } finally {
+    await client.close();
+  }
+});
+
+test("get_script rejects startLine beyond EOF and canonicalizes valid input paths", async () => {
+  const client = await startServer();
+  try {
+    const full = await client.callTool("get_script", { path: knownPath });
+    const beyond = await client.callTool("get_script", {
+      path: knownPath,
+      startLine: full.json.totalLines + 1,
+      lineCount: 5,
+    });
+    assert.equal(beyond.isError, true);
+    assert.match(beyond.text, /exceeds totalLines/);
+
+    const backslashPath = knownPath.replace(/\//g, "\\");
+    const backslashResult = await client.callTool("get_script", { path: backslashPath });
+    assert.equal(backslashResult.isError, false);
+    assert.equal(backslashResult.json.path, knownPath);
+    assert.equal(backslashResult.json.name, path.posix.basename(knownPath, ".ps1"));
+
+    const relativePart = knownPath.replace(/^scripts\//, "");
+    const dottedPath = `scripts/cloud/../${relativePart}`;
+    const dottedResult = await client.callTool("get_script", { path: dottedPath });
+    assert.equal(dottedResult.isError, false);
+    assert.equal(dottedResult.json.path, knownPath);
+    assert.equal(dottedResult.json.name, path.posix.basename(knownPath, ".ps1"));
   } finally {
     await client.close();
   }
@@ -289,6 +343,18 @@ test("resources and prompts are advertised and served", async () => {
       arguments: { task: "audit devices", domain: "intune" },
     });
     assert.match(prompt.result.messages[0].content.text, /audit devices/);
+
+    const missingTask = await client.request("prompts/get", {
+      name: "find-script",
+      arguments: {},
+    });
+    assert.equal(missingTask.error?.code, -32602);
+
+    const unknownPrompt = await client.request("prompts/get", { name: "nope" });
+    assert.equal(unknownPrompt.error?.code, -32602);
+
+    const unknownResource = await client.request("resources/read", { uri: "catalog://nope" });
+    assert.equal(unknownResource.error?.code, -32602);
   } finally {
     await client.close();
   }
