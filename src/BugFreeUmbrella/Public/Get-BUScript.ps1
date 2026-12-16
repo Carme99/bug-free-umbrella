@@ -184,14 +184,14 @@ function Get-BUScript {
     $filtered = @($catalog.scripts)
     if ($PSBoundParameters.ContainsKey('Name') -and $Name) {
         $n = $Name.Trim()
-        if ($n -like '*.ps1') { $n = $n.Substring(0, $n.Length - 4) }
+        if ($n.EndsWith('.ps1', [System.StringComparison]::OrdinalIgnoreCase)) { $n = $n.Substring(0, $n.Length - 4) }
+        $nExt = "$n.ps1"
         $filtered = @($filtered | Where-Object {
-            $_.name -ieq "$n.ps1" -or $_.name -ieq $n -or $_.name -like "$n*" -or ($_.path -split '/')[-2] -ieq $n -or $_.path -like "*$n*"
+            $leafFolder = @($_.path -split '/')[-2]
+            $stem = [System.IO.Path]::GetFileNameWithoutExtension($_.name)
+            ($_.name -ieq $nExt) -or ($_.name -ieq $n) -or ($stem -ieq $n) -or
+            (-not [string]::IsNullOrWhiteSpace($leafFolder) -and $leafFolder -ieq $n)
         })
-        # If Name matched leaf folder like Fix-TeamsCache, also try leaf dir
-        if (@($filtered).Count -eq 0) {
-            $filtered = @($catalog.scripts | Where-Object { $_.category -like "*$n*" -or $_.path -like "*$n*" })
-        }
     }
     if ($PSBoundParameters.ContainsKey('Search') -and $Search) {
         $s = $Search.ToLowerInvariant()
