@@ -3624,8 +3624,22 @@ function Get-MySQLHealth {
         Category: data/databases
     #>
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/data/databases/Get-MySQLHealth.ps1')]
+    [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingUsernameAndPasswordParams', '', Justification = 'Wrapper mirrors backing script scripts/data/databases/Get-MySQLHealth.ps1')]
+    [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingPlainTextForPassword', '', Justification = 'Wrapper mirrors backing script parameter type scripts/data/databases/Get-MySQLHealth.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
+        [Parameter(Mandatory)]
+        [String]$Server,
+        [Parameter(Mandatory)]
+        [String]$Username,
+        [Parameter()]
+        [String]$Password,
+        [Parameter()]
+        [Int32]$Port,
+        [Parameter()]
+        [switch]$CheckReplication,
+        [Parameter()]
+        [switch]$ExportHTML,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -4042,11 +4056,11 @@ function Get-PostgreSQLHealth {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/data/databases/Get-PostgreSQLHealth.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
+        [Parameter(Mandatory)]
         [String]$Server,
         [Parameter()]
         [String]$Database,
-        [Parameter()]
+        [Parameter(Mandatory)]
         [String]$Username,
         [Parameter()]
         [Int32]$Port,
@@ -5920,16 +5934,6 @@ function Invoke-GenerateWingetScripts {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/_generate-winget-scripts.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$WingetId,
-        [Parameter()]
-        [String]$Category,
-        [Parameter()]
-        [String]$FolderName,
-        [Parameter()]
-        [Boolean]$ForceClose,
-        [Parameter()]
-        [Int32]$NotifySeconds,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -6489,8 +6493,27 @@ function Invoke-MonitorMongoDBHealth {
         Category: data/databases
     #>
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/data/databases/Monitor-MongoDBHealth.ps1')]
+    [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingUsernameAndPasswordParams', '', Justification = 'Wrapper mirrors backing script scripts/data/databases/Monitor-MongoDBHealth.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
+        [Parameter()]
+        [String]$MongoDBServer,
+        [Parameter()]
+        [Int32]$Port,
+        [Parameter()]
+        [String]$Database,
+        [Parameter()]
+        [String]$Username,
+        [Parameter()]
+        [SecureString]$Password,
+        [Parameter()]
+        [PSCredential]$Credential,
+        [Parameter()]
+        [switch]$IncludeSlowQueries,
+        [Parameter()]
+        [String]$OutputFormat,
+        [Parameter()]
+        [String]$OutputPath,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -7391,8 +7414,6 @@ function Invoke-RemediationCheckSharedFolders {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/network/Invoke-RemediationCheckSharedFolders.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Name,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -7701,8 +7722,6 @@ function Invoke-RemediationFixBrokenShortcuts {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/system/Invoke-RemediationFixBrokenShortcuts.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Path,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -7747,16 +7766,6 @@ function Invoke-RemediationFixCertificateExpiry {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/security/Invoke-RemediationFixCertificateExpiry.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String[]]$ArgumentList,
-        [Parameter()]
-        [Byte[]]$Blob,
-        [Parameter()]
-        [String]$CertificatesPath,
-        [Parameter()]
-        [String]$StoreLabel,
-        [Parameter()]
-        [PSReference]$ActionsRef,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -7801,8 +7810,6 @@ function Invoke-RemediationFixCredentialManager {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/system/Invoke-RemediationFixCredentialManager.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String[]]$Remaining,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -7847,8 +7854,6 @@ function Invoke-RemediationFixDiskSpace {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/system/Invoke-RemediationFixDiskSpace.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Path,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -7981,8 +7986,6 @@ function Invoke-RemediationFixEventLogSize {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/system/Invoke-RemediationFixEventLogSize.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String[]]$Remaining,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -8071,8 +8074,6 @@ function Invoke-RemediationFixOneDriveKnownFolderMove {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/system/Invoke-RemediationFixOneDriveKnownFolderMove.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$UserName,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -8117,8 +8118,6 @@ function Invoke-RemediationFixOutdatedDrivers {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/system/Invoke-RemediationFixOutdatedDrivers.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String[]]$Remaining,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -8295,8 +8294,6 @@ function Invoke-RemediationFixStaleProfiles {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/system/Invoke-RemediationFixStaleProfiles.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$DmtfValue,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -8649,8 +8646,6 @@ function Invoke-RemediationFixWindowsPerformanceRecorder {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/system/Invoke-RemediationFixWindowsPerformanceRecorder.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Name,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -9205,14 +9200,6 @@ function Invoke-Uptime {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/devices/uptime/remediate.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$LogRoot,
-        [Parameter()]
-        [String]$Path,
-        [Parameter()]
-        [String]$Content,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -9301,8 +9288,6 @@ function Invoke-V1LegacyWinget {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/_templates/remediate_v1_legacy.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String[]]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -9347,10 +9332,6 @@ function Invoke-V2ForceCloseWinget {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/_templates/remediate_v2_force_close.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String[]]$Arguments,
-        [Parameter()]
-        [String]$ProcessName,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -9395,8 +9376,6 @@ function Invoke-V2StandardWinget {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/_templates/remediate_v2_standard.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String[]]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -9485,26 +9464,6 @@ function Invoke-V3ForceCloseWinget {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/_templates/remediate_v3_force_close.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String[]]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
-        [Parameter()]
-        [String]$UserName,
-        [Parameter()]
-        [Int32]$Seconds,
-        [Parameter()]
-        [String]$AppName,
-        [Parameter()]
-        [String]$ProcessName,
-        [Parameter()]
-        [ScriptBlock]$Hook,
-        [Parameter()]
-        [String]$HookName,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -9549,20 +9508,6 @@ function Invoke-V3MaintenanceWindowWinget {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/_templates/remediate_v3_maintenance_window.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String[]]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
-        [Parameter()]
-        [String]$ProcessName,
-        [Parameter()]
-        [ScriptBlock]$Hook,
-        [Parameter()]
-        [String]$HookName,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -9607,18 +9552,6 @@ function Invoke-V3StandardWinget {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/_templates/remediate_v3_standard.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String[]]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
-        [Parameter()]
-        [ScriptBlock]$Hook,
-        [Parameter()]
-        [String]$HookName,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -9751,14 +9684,6 @@ function Invoke-Winget1Password {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/security/1Password/Invoke-Winget1Password.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -9803,8 +9728,6 @@ function Invoke-WingetAdobeReader32bit {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/productivity/AdobeReader32bit/Invoke-WingetAdobeReader32bit.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -9849,8 +9772,6 @@ function Invoke-WingetAdobeReader64bit {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/productivity/AdobeReader64bit/Invoke-WingetAdobeReader64bit.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -9895,8 +9816,6 @@ function Invoke-WingetAzureCLI {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/development/AzureCLI/Invoke-WingetAzureCLI.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -9941,14 +9860,6 @@ function Invoke-WingetCpp2008Redist {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/runtimes/Cpp2008Redist/Invoke-WingetCpp2008Redist.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -9993,14 +9904,6 @@ function Invoke-WingetCpp2010Redist {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/runtimes/Cpp2010Redist/Invoke-WingetCpp2010Redist.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -10045,14 +9948,6 @@ function Invoke-WingetCpp2012Redist {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/runtimes/Cpp2012Redist/Invoke-WingetCpp2012Redist.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -10097,14 +9992,6 @@ function Invoke-WingetCpp2013RedistX64 {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/runtimes/Cpp2013Redist-x64/Invoke-WingetCpp2013RedistX64.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -10149,14 +10036,6 @@ function Invoke-WingetCpp2013RedistX86 {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/runtimes/Cpp2013Redist-x86/Invoke-WingetCpp2013RedistX86.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -10201,14 +10080,6 @@ function Invoke-WingetCpp20152019RedistX64 {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/runtimes/Cpp2015-2019Redist-x64/Invoke-WingetCpp20152019RedistX64.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -10253,14 +10124,6 @@ function Invoke-WingetCpp20152019RedistX86 {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/runtimes/Cpp2015-2019Redist-x86/Invoke-WingetCpp20152019RedistX86.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -10305,26 +10168,6 @@ function Invoke-WingetDiscord {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/communication/Discord/Invoke-WingetDiscord.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$UserName,
-        [Parameter()]
-        [Int32]$Seconds,
-        [Parameter()]
-        [String]$Title,
-        [Parameter()]
-        [String]$Body,
-        [Parameter()]
-        [String]$AppName,
-        [Parameter()]
-        [String]$ProcessName,
-        [Parameter()]
-        [Int32]$MaxAttempts,
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -10369,14 +10212,6 @@ function Invoke-WingetEdgeWebView2 {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/runtimes/EdgeWebView2/Invoke-WingetEdgeWebView2.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -10421,8 +10256,6 @@ function Invoke-WingetFirefox {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/browsers/Firefox/Invoke-WingetFirefox.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -10467,8 +10300,6 @@ function Invoke-WingetGit {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/development/Git/Invoke-WingetGit.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -10513,8 +10344,6 @@ function Invoke-WingetGoogleChrome {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/browsers/GoogleChrome/Invoke-WingetGoogleChrome.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -10559,14 +10388,6 @@ function Invoke-WingetLenovoDockManager {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/vendor-specific/LenovoDockManager/Invoke-WingetLenovoDockManager.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -10611,14 +10432,6 @@ function Invoke-WingetLenovoSystemUpdate {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/vendor-specific/LenovoSystemUpdate/Invoke-WingetLenovoSystemUpdate.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -10663,26 +10476,6 @@ function Invoke-WingetMicrosoftTeams {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/productivity/MicrosoftTeams/Invoke-WingetMicrosoftTeams.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$UserName,
-        [Parameter()]
-        [Int32]$Seconds,
-        [Parameter()]
-        [String]$Title,
-        [Parameter()]
-        [String]$Body,
-        [Parameter()]
-        [String]$AppName,
-        [Parameter()]
-        [String]$ProcessName,
-        [Parameter()]
-        [Int32]$MaxAttempts,
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -10727,8 +10520,6 @@ function Invoke-WingetNotepadPlusPlus {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/productivity/NotepadPlusPlus/Invoke-WingetNotepadPlusPlus.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -10773,8 +10564,6 @@ function Invoke-WingetOBS {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/media/OBS/Invoke-WingetOBS.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -10819,8 +10608,6 @@ function Invoke-WingetOhMyPosh {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/development/OhMyPosh/Invoke-WingetOhMyPosh.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -10865,14 +10652,6 @@ function Invoke-WingetPowerShell7MaintenanceWindow {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/development/PowerShell7/Invoke-WingetPowerShell7MaintenanceWindow.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -10917,8 +10696,6 @@ function Invoke-WingetRemoteDesktop {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/productivity/RemoteDesktop/Invoke-WingetRemoteDesktop.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -10963,26 +10740,6 @@ function Invoke-WingetSevenZip {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/utilities/SevenZip/Invoke-WingetSevenZip.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$UserName,
-        [Parameter()]
-        [Int32]$Seconds,
-        [Parameter()]
-        [String]$Title,
-        [Parameter()]
-        [String]$Body,
-        [Parameter()]
-        [String]$AppName,
-        [Parameter()]
-        [String]$ProcessName,
-        [Parameter()]
-        [Int32]$MaxAttempts,
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -11027,26 +10784,6 @@ function Invoke-WingetSlack {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/communication/Slack/Invoke-WingetSlack.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$UserName,
-        [Parameter()]
-        [Int32]$Seconds,
-        [Parameter()]
-        [String]$Title,
-        [Parameter()]
-        [String]$Body,
-        [Parameter()]
-        [String]$AppName,
-        [Parameter()]
-        [String]$ProcessName,
-        [Parameter()]
-        [Int32]$MaxAttempts,
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -11091,8 +10828,6 @@ function Invoke-WingetSSMS {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/development/SSMS/Invoke-WingetSSMS.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -11137,14 +10872,6 @@ function Invoke-WingetTeamViewerFull {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/remote-access/TeamViewerFull/Invoke-WingetTeamViewerFull.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -11189,14 +10916,6 @@ function Invoke-WingetTeamViewerFullForceClose {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/remote-access/TeamViewerFull/Invoke-WingetTeamViewerFullForceClose.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -11241,14 +10960,6 @@ function Invoke-WingetTeamViewerHost {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/remote-access/TeamViewerHost/Invoke-WingetTeamViewerHost.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -11293,8 +11004,6 @@ function Invoke-WingetVisualStudioCode {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/development/VisualStudioCode/Invoke-WingetVisualStudioCode.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -11339,8 +11048,6 @@ function Invoke-WingetVisualStudioPro2019 {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/development/VisualStudioPro2019/Invoke-WingetVisualStudioPro2019.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -11385,8 +11092,6 @@ function Invoke-WingetVisualStudioPro2022 {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/development/VisualStudioPro2022/Invoke-WingetVisualStudioPro2022.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -11431,8 +11136,6 @@ function Invoke-WingetVLCMediaPlayer {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/media/VLCMediaPlayer/Invoke-WingetVLCMediaPlayer.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -11477,14 +11180,6 @@ function Invoke-WingetWinSCP {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/remote-access/WinSCP/Invoke-WingetWinSCP.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -11529,8 +11224,6 @@ function Invoke-WingetZoom {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/media/Zoom/Invoke-WingetZoom.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -11619,7 +11312,7 @@ function New-AzureComputeGalleryImage {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/cloud/azure/avd/New-AzureComputeGalleryImage.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
+        [Parameter(Mandatory)]
         [String]$ConfigFile,
         [Parameter()]
         [switch]$GenerateConfig,
@@ -13488,8 +13181,6 @@ function Test-BitLockerKeyBackup {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/devices/bitlocker/Detect_BitLockerKeyBackup.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [Int32]$nDays,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -15114,8 +14805,6 @@ function Test-RemediationFixBrokenShortcuts {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/system/Test-RemediationFixBrokenShortcuts.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Path,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -15160,14 +14849,6 @@ function Test-RemediationFixCertificateExpiry {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/security/Test-RemediationFixCertificateExpiry.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [object]$Cert,
-        [Parameter()]
-        [String]$StoreLabel,
-        [Parameter()]
-        [Byte[]]$Blob,
-        [Parameter()]
-        [String]$CertificatesPath,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -15476,8 +15157,6 @@ function Test-RemediationFixOneDriveKnownFolderMove {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/system/Test-RemediationFixOneDriveKnownFolderMove.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$UserName,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -15698,8 +15377,6 @@ function Test-RemediationFixStaleProfiles {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/system/Test-RemediationFixStaleProfiles.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [object]$Value,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -15788,8 +15465,6 @@ function Test-RemediationFixSystemFileCorruption {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/system/Test-RemediationFixSystemFileCorruption.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String[]]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -15966,8 +15641,6 @@ function Test-RemediationFixTimeSync {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/system/Test-RemediationFixTimeSync.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String[]]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -16100,8 +15773,6 @@ function Test-RemediationFixWindowsSearch {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/system/Test-RemediationFixWindowsSearch.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$ComObjectName,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -16850,12 +16521,6 @@ function Test-V1LegacyWinget {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/_templates/detect_v1_legacy.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Id,
-        [Parameter()]
-        [String]$SysgetPath,
-        [Parameter()]
-        [String]$PackageId,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -16900,12 +16565,6 @@ function Test-V2Winget {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/_templates/detect_v2.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Id,
-        [Parameter()]
-        [String]$SysgetPath,
-        [Parameter()]
-        [String]$PackageId,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -16994,20 +16653,6 @@ function Test-V3Winget {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/_templates/detect_v3.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [Int32]$Seconds,
-        [Parameter()]
-        [String]$WingetPath,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
-        [Parameter()]
-        [String]$Id,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -17140,14 +16785,6 @@ function Test-Winget1Password {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/security/1Password/Test-Winget1Password.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -17192,14 +16829,6 @@ function Test-WingetAdobeReader32bit {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/productivity/AdobeReader32bit/Test-WingetAdobeReader32bit.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -17244,12 +16873,6 @@ function Test-WingetAdobeReader64bit {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/productivity/AdobeReader64bit/Test-WingetAdobeReader64bit.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -17294,8 +16917,6 @@ function Test-WingetAzureCLI {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/development/AzureCLI/Test-WingetAzureCLI.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -17340,14 +16961,6 @@ function Test-WingetCpp2008Redist {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/runtimes/Cpp2008Redist/Test-WingetCpp2008Redist.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -17392,14 +17005,6 @@ function Test-WingetCpp2010Redist {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/runtimes/Cpp2010Redist/Test-WingetCpp2010Redist.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -17444,14 +17049,6 @@ function Test-WingetCpp2012Redist {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/runtimes/Cpp2012Redist/Test-WingetCpp2012Redist.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -17496,14 +17093,6 @@ function Test-WingetCpp2013RedistX64 {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/runtimes/Cpp2013Redist-x64/Test-WingetCpp2013RedistX64.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -17548,14 +17137,6 @@ function Test-WingetCpp2013RedistX86 {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/runtimes/Cpp2013Redist-x86/Test-WingetCpp2013RedistX86.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -17600,14 +17181,6 @@ function Test-WingetCpp20152019RedistX64 {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/runtimes/Cpp2015-2019Redist-x64/Test-WingetCpp20152019RedistX64.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -17652,14 +17225,6 @@ function Test-WingetCpp20152019RedistX86 {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/runtimes/Cpp2015-2019Redist-x86/Test-WingetCpp20152019RedistX86.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -17704,14 +17269,6 @@ function Test-WingetDiscord {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/communication/Discord/Test-WingetDiscord.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -17756,14 +17313,6 @@ function Test-WingetEdgeWebView2 {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/runtimes/EdgeWebView2/Test-WingetEdgeWebView2.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -17808,8 +17357,6 @@ function Test-WingetFirefox {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/browsers/Firefox/Test-WingetFirefox.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -17854,8 +17401,6 @@ function Test-WingetGit {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/development/Git/Test-WingetGit.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -17900,8 +17445,6 @@ function Test-WingetGoogleChrome {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/browsers/GoogleChrome/Test-WingetGoogleChrome.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -17946,14 +17489,6 @@ function Test-WingetLenovoDockManager {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/vendor-specific/LenovoDockManager/Test-WingetLenovoDockManager.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -17998,14 +17533,6 @@ function Test-WingetLenovoSystemUpdate {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/vendor-specific/LenovoSystemUpdate/Test-WingetLenovoSystemUpdate.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -18050,14 +17577,6 @@ function Test-WingetMicrosoftTeams {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/productivity/MicrosoftTeams/Test-WingetMicrosoftTeams.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -18102,12 +17621,6 @@ function Test-WingetNotepadPlusPlus {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/productivity/NotepadPlusPlus/Test-WingetNotepadPlusPlus.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -18152,8 +17665,6 @@ function Test-WingetOBS {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/media/OBS/Test-WingetOBS.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -18198,8 +17709,6 @@ function Test-WingetOhMyPosh {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/development/OhMyPosh/Test-WingetOhMyPosh.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -18244,8 +17753,6 @@ function Test-WingetPowerShell7 {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/development/PowerShell7/Test-WingetPowerShell7.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -18290,12 +17797,6 @@ function Test-WingetRemoteDesktop {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/productivity/RemoteDesktop/Test-WingetRemoteDesktop.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -18340,14 +17841,6 @@ function Test-WingetSevenZip {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/utilities/SevenZip/Test-WingetSevenZip.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -18392,14 +17885,6 @@ function Test-WingetSlack {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/communication/Slack/Test-WingetSlack.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -18444,8 +17929,6 @@ function Test-WingetSSMS {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/development/SSMS/Test-WingetSSMS.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -18490,14 +17973,6 @@ function Test-WingetTeamViewerFull {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/remote-access/TeamViewerFull/Test-WingetTeamViewerFull.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -18542,14 +18017,6 @@ function Test-WingetTeamViewerHost {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/remote-access/TeamViewerHost/Test-WingetTeamViewerHost.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -18594,8 +18061,6 @@ function Test-WingetVisualStudioCode {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/development/VisualStudioCode/Test-WingetVisualStudioCode.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -18640,8 +18105,6 @@ function Test-WingetVisualStudioPro2019 {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/development/VisualStudioPro2019/Test-WingetVisualStudioPro2019.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -18686,8 +18149,6 @@ function Test-WingetVisualStudioPro2022 {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/development/VisualStudioPro2022/Test-WingetVisualStudioPro2022.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -18732,12 +18193,6 @@ function Test-WingetVLCMediaPlayer {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/media/VLCMediaPlayer/Test-WingetVLCMediaPlayer.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -18782,14 +18237,6 @@ function Test-WingetWinSCP {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/remote-access/WinSCP/Test-WingetWinSCP.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Level,
-        [Parameter()]
-        [String]$Arguments,
-        [Parameter()]
-        [Int32]$MaxAttempts,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -18834,8 +18281,6 @@ function Test-WingetZoom {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/endpoints/remediation/winget/media/Zoom/Test-WingetZoom.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Arguments,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )
@@ -19212,26 +18657,6 @@ function Update-M365AppsOfficeApps {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/collaboration/microsoft365/office-apps/Update-M365Apps.ps1')]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
-        [Parameter()]
-        [String]$Message,
-        [Parameter()]
-        [String]$Color,
-        [Parameter()]
-        [switch]$NoNewLine,
-        [Parameter()]
-        [String]$ChannelGuid,
-        [Parameter()]
-        [String]$InstalledVersion,
-        [Parameter()]
-        [String]$LatestVersion,
-        [Parameter(Mandatory)]
-        [String]$ArgumentList,
-        [Parameter()]
-        [Boolean]$IsUpdate,
-        [Parameter()]
-        [String]$DefaultChoice,
-        [Parameter()]
-        [String]$ChannelName,
         [Parameter(ValueFromRemainingArguments)]
         [object[]]$RemainingArgs
     )

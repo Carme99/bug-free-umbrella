@@ -365,18 +365,9 @@ function Get-ParamBlockString {
     $genericOnly = @{ Text = "    param(`n        [Parameter(ValueFromRemainingArguments)]`n        [object[]]`$RemainingArgs`n    )"; Renames = @{} }
     $hasBinding = $Entry['hasCmdletBinding']
     $params = $Entry['parameters']
-    # PSSA: Avoid Username+Password pair which triggers PSAvoidUsingUsernameAndPasswordParams
-    $hasUserPass = $false
-    if ($params) {
-        $names = @($params | ForEach-Object { $_['name'] })
-        $hasUser = $names -contains 'Username' -or $names -contains 'UserName'
-        $hasPass = $names -contains 'Password'
-        if ($hasUser -and $hasPass) { $hasUserPass = $true }
-    }
-    if ($hasUserPass) {
-        # Fallback to generic remaining args to avoid PSSA error
-        return $genericOnly
-    }
+    # Username+Password wrappers keep their named parameters. PSSA's
+    # PSAvoidUsingUsernameAndPasswordParams is suppressed per wrapper below;
+    # dropping the parameters breaks named binding and splats tokens positionally.
     if ($hasBinding -and $params -and $params.Count -gt 0) {
         $lines = @()
         $seenParam = @{}
@@ -686,8 +677,24 @@ foreach ($funcName in ($functionsToExport | Sort-Object)) {
     # Escape synopsis for comment help (remove */ etc.)
     $synopsisEscaped = $synopsis -replace '\*/', '* /' -replace "`r`n", ' ' -replace "`n", ' ' -replace "`r", ' '
     if ($synopsisEscaped.Length -gt 120) { $synopsisEscaped = $synopsisEscaped.Substring(0, 117) + '...' }
+    $escapedPath = $relPath -replace "'", "''"
     $paramInfo = Get-ParamBlockString -Entry $entry
     $paramBlock = $paramInfo.Text
+    $paramNames = @($entry['parameters'] | ForEach-Object { $_['name'] })
+    $hasUserPass = (($paramNames -contains 'Username') -or ($paramNames -contains 'UserName')) -and ($paramNames -contains 'Password')
+    $passwordParam = @($entry['parameters'] | Where-Object { $_['name'] -eq 'Password' } | Select-Object -First 1)
+    $hasPlainPassword = $passwordParam.Count -gt 0 -and ($passwordParam[0]['type'] -notin @('SecureString', 'PSCredential'))
+    $userPassSuppress = ''
+    if ($hasUserPass -or $hasPlainPassword) {
+        $suppressions = @()
+        if ($hasUserPass) {
+            $suppressions += "    [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingUsernameAndPasswordParams', '', Justification = 'Wrapper mirrors backing script scripts/$escapedPath')]"
+        }
+        if ($hasPlainPassword) {
+            $suppressions += "    [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingPlainTextForPassword', '', Justification = 'Wrapper mirrors backing script parameter type scripts/$escapedPath')]"
+        }
+        $userPassSuppress = ($suppressions -join "`n") + "`n"
+    }
     # Remap renamed parameters back to their original names before splatting to the backing script
     $beginRemap = ''
     if ($paramInfo.Renames.Count -gt 0) {
@@ -698,7 +705,6 @@ foreach ($funcName in ($functionsToExport | Sort-Object)) {
     }
     # Determine backing script path (relative to scripts root)
     # Use $script:ScriptsRoot + relative path
-    $escapedPath = $relPath -replace "'", "''"
     $block = @"
 function $funcName {
     <#
@@ -716,7 +722,7 @@ function $funcName {
         Category: $category
     #>
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Wrapper name mirrors backing script filename scripts/$escapedPath')]
-    [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
+$userPassSuppress    [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
 $paramBlock
     begin {
         `$boundParams = @{}
