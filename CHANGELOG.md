@@ -90,7 +90,7 @@ Bug-Free Umbrella historically used **weather-themed codenames** for releases. T
   pins PSScriptAnalyzer 1.25.0, and lets `workflow_dispatch` rehearse version
   resolution, readiness, notes extraction, build and zip packaging without
   publishing to PSGallery or creating a GitHub Release.
-- **MCP server integration tests:** 11 `node:test` tests spawn the built server
+- **MCP server integration tests:** 13 `node:test` tests spawn the built server
   over stdio and cover initialize/version, all 5 tools, catalog inventory, search
   filters, script read/help/validate, path-traversal rejection, resources,
   prompts and unknown-tool errors. CI runs `npm test` on Node 24.
@@ -114,6 +114,15 @@ Bug-Free Umbrella historically used **weather-themed codenames** for releases. T
   over every workflow on workflow-changing pushes and pull requests, with
   read-only permissions, concurrency cancellation and a 10-minute timeout; an
   automation contract test guards the workflow.
+- **Release and CI gate hardening:** `release-module.yml` fixes its release
+  lookup jq to `'.[].tagName'` with PowerShell-side matching;
+  `validate-powershell.yml` fails closed when `Tests/Pester.Config.psd1` is
+  missing or no tests pass and declares top-level `permissions: contents: read`;
+  `create-labels.ps1` counts failed label edits as errors; `Update-StandardVersion
+  -PassThru` emits one object per rewritten file; `Test-Standards.ps1` uses the
+  real PowerShell 7 AST token kinds (`AndAnd`, `OrOr`, `QuestionQuestion`,
+  `QuestionQuestionEquals`, `QuestionDot`, `QuestionLBracket`) and only accepts
+  `#Requires -Version 7+` (`major >= 7`) as an opt-out.
 
 ### Changed
 
@@ -159,13 +168,38 @@ Bug-Free Umbrella historically used **weather-themed codenames** for releases. T
   `-WhatIf` "Sync complete" with fabricated counts while ignoring failed gh
   mutations. Both now use explicit repos/full label pages, report plans honestly,
   count only real changes, and exit non-zero on mutation errors.
+- **Generated module wrappers mirror real script parameters:** `Build-Catalog.ps1`
+  no longer scrapes nested-function parameters when a script's top-level `param()`
+  is empty (fixing phantom mandatory parameters such as `Update-M365AppsOfficeApps
+  -ArgumentList` and ~100 other wrappers) and detects `[Parameter(Mandatory)]`
+  shorthand. `Build-Module.ps1` keeps named parameters on Username/Password
+  wrappers (`Get-MySQLHealth`, `Monitor-MongoDBHealth`) with targeted PSSA
+  suppressions instead of splatting `RemainingArgs` positionally.
+- **`Invoke-BUScript` containment hardening:** resolves every path component
+  through symlinks and uses case-sensitive containment comparison on Linux/macOS
+  (Windows remains case-insensitive), closing symlink-target and case-variant
+  sibling escapes.
+- **CLI discovery and launcher fixes:** `Get-BUScript -Name` is exact filename or
+  leaf-folder matching (no wildcard/prefix matching, safe with `[`), the category
+  completer shows real script counts, `-WhatIf:$false` executes instead of
+  previewing, and the interactive fallback guards targets without `-WhatIf`
+  support with `ShouldProcess` instead of running them.
+- **MCP server correctness:** physical line counts and page-sized response
+  `lineCount`, errors for out-of-range `startLine`, integer input schemas,
+  multi-line `.SYNOPSIS` parsing, canonical repo-relative path/name output,
+  required `task` for `find-script`, and JSON-RPC `-32602` for unknown
+  resources/prompts.
 
 ### Tests
 
 - Release readiness (`Tests/CI/ReleaseReadiness.Tests.ps1`), documentation facts,
   label catalog and workflow-config contracts, fail-closed standards fixtures,
   standard-version rewrites, label-script fake-gh fixtures, MCP pagination, and
-  expanded CLI/launcher/catalog-fallback coverage. The unchanged suite baseline
+  expanded CLI/launcher/catalog-fallback coverage. Added module-generation
+  parameter-mirroring tests (7), CLI audit tests (8), case-variant containment
+  regression, `-PassThru` object count, failed label-update exit code, PS7
+  compatibility fixtures, and workflow gate contracts. Combined integration run:
+  117 Pester tests and 13 MCP tests passed; the unchanged full-suite baseline
   runs 6930 passed / 0 failed / 11 skipped.
 
 ---
