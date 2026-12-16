@@ -110,4 +110,38 @@ Describe 'Test-Standards tool contract' {
             Remove-Item -LiteralPath $fixture -Recurse -Force -ErrorAction SilentlyContinue
         }
     }
+
+    It "rejects && syntax without a PowerShell 7 #Requires line" {
+        $fixture = New-StandardsFixture
+        try {
+            $scriptPath = Join-Path $fixture $script:sourceScriptRel
+            $text = Get-Content -LiteralPath $scriptPath -Raw
+            $text = $text -replace "`r`nif \(\`$MyInvocation\.InvocationName", "`r`nif (`$true && `$false) { }`r`nif (`$MyInvocation.InvocationName"
+            [System.IO.File]::WriteAllText($scriptPath, $text, [System.Text.UTF8Encoding]::new($true))
+            $run = Invoke-StandardsTool -Fixture $fixture
+            $run.ExitCode | Should -Be 1
+            $run.Output | Should -Match 'Compat\.PS7Token'
+            $run.Output | Should -Match 'AndAnd'
+        }
+        finally {
+            Remove-Item -LiteralPath $fixture -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    It "rejects ?? syntax when #Requires -Version 5.1 does not opt into PowerShell 7" {
+        $fixture = New-StandardsFixture
+        try {
+            $scriptPath = Join-Path $fixture $script:sourceScriptRel
+            $text = Get-Content -LiteralPath $scriptPath -Raw
+            $text = "#Requires -Version 5.1`r`n" + $text + "`r`n`$q = `$null ?? 1`r`n"
+            [System.IO.File]::WriteAllText($scriptPath, $text, [System.Text.UTF8Encoding]::new($true))
+            $run = Invoke-StandardsTool -Fixture $fixture
+            $run.ExitCode | Should -Be 1
+            $run.Output | Should -Match 'Compat\.PS7Token'
+            $run.Output | Should -Match 'QuestionQuestion'
+        }
+        finally {
+            Remove-Item -LiteralPath $fixture -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
 }

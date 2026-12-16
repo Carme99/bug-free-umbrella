@@ -79,7 +79,10 @@ $script:DestructiveCmdlets = @(
 )
 
 # PowerShell 7-only tokens that require a `#Requires -Version 7.0` opt-out on line 1.
-$script:Ps7OnlyTokens = @('QuestionMark', 'QuestionQuestion', 'AmpersandAmpersand', 'PipePipe')
+$script:Ps7OnlyTokens = @(
+    'QuestionQuestion', 'QuestionQuestionEquals', 'QuestionDot', 'QuestionLBracket',
+    'AndAnd', 'OrOr'
+)
 $script:Domains = @('automation', 'cloud', 'collaboration', 'data', 'endpoints',
     'infrastructure', 'security', 'utilities')
 $script:Findings = [System.Collections.Generic.List[object]]::new()
@@ -194,8 +197,13 @@ function Test-ScriptFile {
         Add-Finding $RelativePath 'Structure.ExitPlacement' "exit outside the dot-source guard at line(s) $($locations -join ', ')" $locations[0]
     }
 
-    # Compatibility: PS7-only syntax without the line-1 opt-out.
-    if ($lines[0] -notmatch '#Requires\s+-Version\s+(7|\d+)') {
+    # Compatibility: PS7-only syntax without a #Requires -Version 7+ opt-out.
+    $requiresMajor = 0
+    $requiresMatch = [regex]::Match($lines[0], '#Requires\s+-Version\s+(?<ver>\d+(?:\.\d+)?)')
+    if ($requiresMatch.Success) {
+        $requiresMajor = [int]($requiresMatch.Groups['ver'].Value.Split('.')[0])
+    }
+    if ($requiresMajor -lt 7) {
         $badTokens = @($tokens | Where-Object { $script:Ps7OnlyTokens -contains $_.Kind.ToString() })
         if ($badTokens.Count -gt 0) {
             Add-Finding $RelativePath 'Compat.PS7Token' "PS7-only token '$($badTokens[0].Kind)' used without #Requires -Version 7.0" $badTokens[0].Extent.StartLineNumber

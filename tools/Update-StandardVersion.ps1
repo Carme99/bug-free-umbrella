@@ -134,13 +134,18 @@ function Main {
         $summary = "[+] Complete: $matched file(s) matched the old stamp, " +
             "$changed written for standard $ToVersion / $ToDate"
         Write-Host $summary -ForegroundColor Green
-        return 0
+        $script:UpdateStandardVersionExitCode = 0
     }
     catch {
         Write-Host "[-] Error: $($_.Exception.Message)" -ForegroundColor Red
-        return 1
+        $script:UpdateStandardVersionExitCode = 1
     }
 }
 
 # Execute only when run as a script; dot-sourcing (Pester tests, module builds) skips execution.
-if ($MyInvocation.InvocationName -ne '.') { exit (Main) }
+# Do not wrap Main in exit(...): PowerShell's exit consumes the expression's pipeline output,
+# which swallowed the -PassThru objects.
+if ($MyInvocation.InvocationName -ne '.') {
+    Main
+    exit $script:UpdateStandardVersionExitCode
+}

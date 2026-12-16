@@ -138,10 +138,8 @@ foreach ($label in $labels) {
                 Write-Host "($description)" -ForegroundColor Gray
                 $updated++
             } else {
-                Write-Host "⏭️  Skipped: " -NoNewline -ForegroundColor Cyan
-                Write-Host "$name " -NoNewline -ForegroundColor White
-                Write-Host "(already exists, couldn't update)" -ForegroundColor Gray
-                $skipped++
+                Write-Host "❌ Error updating $name : $updateResult" -ForegroundColor Red
+                $errors++
             }
         } else {
             # Label doesn't exist, create it
